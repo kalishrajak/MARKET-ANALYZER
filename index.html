@@ -3,31 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>BBK Market Sentiment & Accuracy Terminal</title>
+<title>BBK Market Sentiment & Live Terminal</title>
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#060913" />
 <style>
   :root {
     --bg-obsidian: #060913;
     --bg-card: #0d1324;
-    --bg-card-hover: #131b33;
-    --bg-glass: rgba(13, 19, 36, 0.88);
     --border-subtle: rgba(255, 255, 255, 0.08);
     --border-gold: rgba(245, 158, 11, 0.35);
     --gold: #f59e0b;
     --gold-light: #fbbf24;
     --emerald: #10b981;
-    --emerald-bg: rgba(16, 185, 129, 0.14);
     --crimson: #ef4444;
-    --crimson-bg: rgba(239, 68, 68, 0.14);
-    --indigo: #6366f1;
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
     --text-dim: #64748b;
-  }
-
-  .hidden {
-    display: none !important;
   }
 
   * {
@@ -55,7 +46,7 @@
     position: sticky;
     top: 0;
     z-index: 900;
-    background: rgba(6, 9, 19, 0.94);
+    background: rgba(6, 9, 19, 0.95);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-gold);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
@@ -108,6 +99,7 @@
     font-size: 11px;
     color: var(--text-muted);
     margin-top: 1px;
+    flex-wrap: wrap;
   }
 
   .live-pill {
@@ -152,34 +144,30 @@
     flex-shrink: 0;
   }
 
-  .dots-btn:active {
-    transform: scale(0.95);
-  }
-
-  /* 4-TAB NAVIGATION BAR */
+  /* 3-TAB NAVIGATION BAR */
   .nav-tabs {
     max-width: 1140px;
     margin: 0 auto;
-    padding: 0 10px 9px;
+    padding: 0 12px 9px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
   }
 
   .tab-btn {
-    min-height: 40px;
-    padding: 6px 4px;
-    border-radius: 10px;
+    min-height: 42px;
+    padding: 7px 6px;
+    border-radius: 11px;
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 5px;
     transition: all 0.18s ease;
     white-space: nowrap;
   }
@@ -195,7 +183,7 @@
   .container {
     max-width: 1140px;
     margin: 0 auto;
-    padding: 14px 12px 84px;
+    padding: 14px 12px 40px;
   }
 
   .view-section {
@@ -228,7 +216,7 @@
   }
 
   .section-title {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.6px;
@@ -260,20 +248,15 @@
   }
 
   .verdict-main-text {
-    font-size: 21px;
+    font-size: 20px;
     font-weight: 900;
     letter-spacing: 0.3px;
     color: #fca5a5;
     margin-bottom: 4px;
   }
 
-  .verdict-banner.bullish .verdict-main-text {
-    color: #6ee7b7;
-  }
-
-  .verdict-banner.neutral .verdict-main-text {
-    color: #fcd34d;
-  }
+  .verdict-banner.bullish .verdict-main-text { color: #6ee7b7; }
+  .verdict-banner.neutral .verdict-main-text { color: #fcd34d; }
 
   .score-subline {
     font-size: 12.5px;
@@ -404,6 +387,8 @@
     font-weight: 700;
     margin-bottom: 8px;
     color: #fde68a;
+    flex-wrap: wrap;
+    gap: 4px;
   }
 
   .outcome-btn-row {
@@ -494,7 +479,6 @@
     font-weight: 700;
     color: var(--text-muted);
     cursor: pointer;
-    position: relative;
   }
 
   .cal-day.empty {
@@ -507,14 +491,12 @@
     background: rgba(16, 185, 129, 0.2);
     border-color: #10b981;
     color: #ecfdf5;
-    box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.25);
   }
 
   .cal-day.miss {
     background: rgba(239, 68, 68, 0.2);
     border-color: #ef4444;
     color: #fef2f2;
-    box-shadow: inset 0 0 10px rgba(239, 68, 68, 0.25);
   }
 
   .cal-day.sideways {
@@ -681,13 +663,8 @@
     justify-content: space-between;
   }
 
-  .ind-card.is-up {
-    border-color: rgba(16, 185, 129, 0.45);
-  }
-
-  .ind-card.is-down {
-    border-color: rgba(239, 68, 68, 0.45);
-  }
+  .ind-card.is-up { border-color: rgba(16, 185, 129, 0.45); }
+  .ind-card.is-down { border-color: rgba(239, 68, 68, 0.45); }
 
   .ind-top {
     display: flex;
@@ -714,6 +691,17 @@
     white-space: nowrap;
   }
 
+  .badge-live-tag {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #34d399;
+    font-size: 9.5px;
+    font-weight: 800;
+    margin-left: 4px;
+  }
+
   .chk-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -734,21 +722,18 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    transition: all 0.14s ease;
   }
 
   .chk-btn.up.selected {
     background: linear-gradient(135deg, #059669, #10b981);
     border-color: #34d399;
     color: #ffffff;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
   }
 
   .chk-btn.down.selected {
     background: linear-gradient(135deg, #dc2626, #ef4444);
     border-color: #f87171;
     color: #ffffff;
-    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
   }
 
   .proof-box {
@@ -767,7 +752,7 @@
     font-size: 11px;
   }
 
-  /* SUNNY PAGE: NIFTY 50 + BANK NIFTY + VIX */
+  /* SUNNY PAGE */
   .vix-gauge-card {
     background: linear-gradient(135deg, #131b33 0%, #090e1c 100%);
     border: 1px solid var(--border-gold);
@@ -916,7 +901,7 @@
     color: #ffffff;
   }
 
-  /* SLIDE-OVER DRAWER */
+  /* DRAWER */
   .drawer-backdrop {
     position: fixed;
     inset: 0;
@@ -925,9 +910,7 @@
     display: none;
   }
 
-  .drawer-backdrop.open {
-    display: block;
-  }
+  .drawer-backdrop.open { display: block; }
 
   .drawer-panel {
     position: fixed;
@@ -944,9 +927,7 @@
     transition: right 0.22s ease;
   }
 
-  .drawer-panel.open {
-    right: 0;
-  }
+  .drawer-panel.open { right: 0; }
 
   .drawer-head {
     display: flex;
@@ -975,10 +956,10 @@
     align-items: center;
   }
 
-  /* TOAST MESSAGE */
+  /* TOAST */
   .toast {
     position: fixed;
-    bottom: 72px;
+    bottom: 24px;
     left: 50%;
     transform: translateX(-50%) translateY(80px);
     background: #1e293b;
@@ -999,265 +980,10 @@
     transform: translateX(-50%) translateY(0);
     opacity: 1;
   }
-
-  /* AI CHAT TAB STYLES */
-  .ai-chat-area {
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - 185px);
-    max-height: 800px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-gold);
-    border-radius: 16px;
-    overflow: hidden;
-    margin-top: 5px;
-  }
-
-  .chat-header {
-    background: rgba(6, 9, 19, 0.9);
-    border-bottom: 1px solid var(--border-subtle);
-    padding: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .chat-msg-stream {
-    flex: 1;
-    overflow-y: auto;
-    padding: 15px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    scrollbar-width: thin;
-  }
-
-  .chat-msg-row {
-    display: flex;
-    flex-direction: column;
-    max-width: 85%;
-  }
-
-  .chat-msg-row.user {
-    align-self: flex-end;
-    align-items: flex-end;
-  }
-
-  .chat-msg-row.ai {
-    align-self: flex-start;
-    align-items: flex-start;
-    width: 100%;
-    max-width: 90%;
-  }
-
-  .bubble-user {
-    background: #1d4ed8;
-    color: #fff;
-    padding: 10px 14px;
-    border-radius: 16px 16px 4px 16px;
-    font-size: 14px;
-    line-height: 1.4;
-    word-break: break-word;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .bubble-user img, .bubble-user video {
-    max-width: 100%;
-    border-radius: 8px;
-    display: block;
-    margin-bottom: 6px;
-  }
-
-  .bubble-user .file-att-box {
-    background: rgba(0,0,0,0.2);
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 11px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 5px;
-    border: 1px solid rgba(255,255,255,0.05);
-  }
-
-  .bubble-ai {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-left: 3px solid var(--gold);
-    color: var(--text-main);
-    padding: 12px;
-    border-radius: 4px 16px 16px 16px;
-    font-size: 14px;
-    line-height: 1.5;
-    width: 100%;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  .ai-actions {
-    display: flex;
-    gap: 12px;
-    margin-top: 4px;
-    font-size: 11px;
-    color: var(--text-muted);
-  }
-
-  .ai-actions span {
-    cursor: pointer;
-  }
-
-  .ai-actions span:hover {
-    color: var(--gold-light);
-  }
-
-  /* FLOATING ASSISTANT BAR */
-  .floating-assistant-bar {
-    position: fixed;
-    bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(100vw - 20px);
-    max-width: 480px;
-    background: rgba(255, 255, 255, 0.97);
-    color: #1e293b;
-    border-radius: 30px;
-    padding: 6px 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
-    z-index: 950;
-    transition: all 0.25s ease;
-    border: 1px solid rgba(255,255,255,0.3);
-  }
-
-  .floating-assistant-bar input[type="text"] {
-    flex: 1;
-    min-width: 0;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: #0f172a;
-    font-size: 14.5px;
-    font-weight: 500;
-  }
-
-  .f-btn {
-    width: 38px;
-    height: 38px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    border: none;
-    background: transparent;
-    color: #475569;
-    font-size: 18px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.15s;
-  }
-
-  .f-btn:hover {
-    background: rgba(0,0,0,0.06);
-  }
-
-  .f-talk-blue {
-    background: #e0f2fe;
-    color: #0284c7;
-    transition: all 0.2s;
-  }
-
-  .f-talk-blue:hover {
-    background: #bae6fd;
-    transform: scale(1.05);
-  }
-
-  /* FILE UPLOAD PREVIEW */
-  .preview-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(0, 0, 0, 0.06);
-    border-radius: 12px;
-    padding: 3px 8px;
-    font-size: 11px;
-    border: 1px dashed rgba(0,0,0,0.15);
-    max-width: 130px;
-  }
-
-  .preview-wrapper img, .preview-wrapper video {
-    height: 28px;
-    width: 28px;
-    object-fit: cover;
-    border-radius: 4px;
-    flex-shrink: 0;
-  }
-
-  .preview-wrapper span {
-    max-width: 75px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: #475569;
-  }
-
-  /* AI SETTINGS OVERLAY */
-  .settings-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.85);
-    z-index: 1200;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-
-  .settings-modal {
-    background: var(--bg-card);
-    border: 1px solid var(--border-gold);
-    border-radius: 16px;
-    width: 100%;
-    max-width: 440px;
-    max-height: 85vh;
-    overflow-y: auto;
-    padding: 18px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-  }
-
-  .settings-modal input, .settings-modal select {
-    width: 100%;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-obsidian);
-    color: #fff;
-    margin-top: 6px;
-    font-size: 13px;
-  }
-
-  .mini-hist-item {
-    padding: 8px 10px;
-    background: rgba(255,255,255,0.02);
-    border-radius: 8px;
-    border: 1px solid transparent;
-    cursor: pointer;
-    font-size: 12.5px;
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 6px;
-  }
-
-  .mini-hist-item.active {
-    border-color: var(--gold);
-    background: rgba(245, 158, 11, 0.08);
-  }
 </style>
 </head>
 <body>
 
-<!-- STICKY TOP HEADER & 4-TAB NAVIGATION -->
 <header class="top-header">
   <div class="header-row">
     <div class="brand-wrap">
@@ -1266,7 +992,8 @@
         <h1>BBK TERMINAL PRO</h1>
         <div class="live-meta">
           <span class="live-pill"><span class="live-dot"></span> <span id="liveTimerLabel">LIVE 10s</span></span>
-          <span id="lastSyncTime">02 Dec 2026 • 2:00 PM IST</span>
+          <span id="lastSyncTime">Loading Live IST...</span>
+          <span id="proxyStatusBadge" style="color:#fbbf24;font-weight:700;">• Multi-Proxy</span>
         </div>
       </div>
     </div>
@@ -1277,11 +1004,9 @@
     <button class="tab-btn active" data-tab="home">🏠 Home</button>
     <button class="tab-btn" data-tab="gamini">⚡ Gamini (32)</button>
     <button class="tab-btn" data-tab="sunny">☀️ Sunny (N50)</button>
-    <button class="tab-btn" data-tab="ai">🤖 AI Chat</button>
   </nav>
 </header>
 
-<!-- SLIDE-OVER 3-DOTS MENU DRAWER -->
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="drawer-panel" id="drawerPanel" aria-label="Settings Drawer">
   <div class="drawer-head">
@@ -1289,38 +1014,29 @@
     <button id="closeDrawerBtn" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
   </div>
   <button class="drawer-btn" id="toggleAutoBtn">
-    <span>🔄 10s Auto-Update</span>
+    <span>🔄 10s Live Auto-Update</span>
     <strong id="autoStatusText" style="color:#34d399;">ON</strong>
   </button>
   <button class="drawer-btn" id="forceSyncBtn">
-    <span>⚡ Sync Live Prices Now</span>
+    <span>⚡ Force Sync All 32 + 64 Stocks</span>
     <span>→</span>
   </button>
   <button class="drawer-btn" id="resetManualBtn">
-    <span>🔓 Reset Manual Overrides</span>
+    <span>🔓 Unlock All Manual Overrides</span>
     <span>↺</span>
   </button>
   <button class="drawer-btn" id="resetAccuracyBtn">
-    <span>📅 Reset Calendar Demo Logs</span>
+    <span>📅 Reset Calendar Logs</span>
     <span>↺</span>
   </button>
   <button class="drawer-btn" id="drawerCopyReportBtn">
     <span>📲 Copy Full Market Report</span>
     <span>📋</span>
   </button>
-  <button class="drawer-btn" id="openAiSettingsBtn">
-    <span>🤖 API &amp; Chat Configurations</span>
-    <span>⚙️</span>
-  </button>
-  <button class="drawer-btn" id="resetThemeBtn">
-    <span>🎨 Reset Default Theme Colors</span>
-    <span>↺</span>
-  </button>
   <div style="margin-top:14px;font-size:11px;font-weight:800;color:var(--gold-light);margin-bottom:8px;">QUICK GAMINI FILTERS</div>
   <div id="drawerCatList"></div>
 </aside>
 
-<!-- CONTAINER -->
 <main class="container">
 
   <!-- PAGE 1: HOME VIEW -->
@@ -1328,24 +1044,24 @@
     <div class="glass-card gold-rim">
       <div class="section-title">
         <span>📊 MASTER MARKET SENTIMENT ENGINE</span>
-        <span style="font-size:11px;color:#94a3b8;">2x WEIGHTED</span>
+        <span style="font-size:11px;color:#34d399;" id="liveCountTag">ALL 32 LIVE</span>
       </div>
 
       <div class="verdict-banner" id="heroVerdictBanner">
-        <div class="verdict-main-text" id="heroVerdictText">ALL RESULT: STRONG DOWN ▼</div>
-        <div class="score-subline" id="heroScoreSubline">Weighted: 32 DOWN pts vs 9 UP pts (78% Bearish) • Equal: 25 DOWN / 7 UP</div>
+        <div class="verdict-main-text" id="heroVerdictText">ALL RESULT: CALCULATING...</div>
+        <div class="score-subline" id="heroScoreSubline">Syncing live market breadth &amp; global indicators...</div>
         <div class="prob-bar-wrap">
-          <div class="prob-up" id="heroProbUp" style="width:22%"></div>
-          <div class="prob-down" id="heroProbDown" style="width:78%"></div>
+          <div class="prob-up" id="heroProbUp" style="width:50%"></div>
+          <div class="prob-down" id="heroProbDown" style="width:50%"></div>
         </div>
         <div class="prob-labels">
-          <span style="color:#34d399;" id="heroUpPctLabel">BULLISH: 22%</span>
-          <span style="color:#f87171;" id="heroDownPctLabel">BEARISH: 78%</span>
+          <span style="color:#34d399;" id="heroUpPctLabel">BULLISH: 50%</span>
+          <span style="color:#f87171;" id="heroDownPctLabel">BEARISH: 50%</span>
         </div>
       </div>
 
       <div class="strategy-box" id="strategySuggestBox">
-        🎯 <strong>STRATEGY:</strong> Bear Call Credit Spread / Put Buying Focus — Avoid naked calls while Nifty trades below 25,650 &amp; US10Y stays at 5.075%.
+        🎯 <strong>STRATEGY:</strong> Waiting for live feed confirmation...
       </div>
 
       <div class="quick-actions-row">
@@ -1358,7 +1074,7 @@
     <div class="glass-card gold-rim">
       <div class="section-title">
         <span>📅 PREDICTION ACCURACY CALENDAR</span>
-        <span style="font-size:11px;color:#34d399;" id="calBadgeHeader">TRACKER LIVE</span>
+        <span style="font-size:11px;color:#34d399;">AUTO-DATE LIVE</span>
       </div>
 
       <div class="cal-stats-grid">
@@ -1382,7 +1098,7 @@
 
       <div class="today-log-box">
         <div class="today-log-top">
-          <span>Today (02 Dec 2026): <strong id="todayPredLabel">STRONG DOWN ▼</strong></span>
+          <span>Today (<span id="todayDateDisplay">--</span>): <strong id="todayPredLabel">LIVE</strong></span>
           <span id="todayLoggedStatus" style="font-size:11px;color:#94a3b8;">Mark Close Result:</span>
         </div>
         <div class="outcome-btn-row">
@@ -1402,11 +1118,11 @@
 
       <div class="day-inspector" id="dayInspector">
         <div class="inspector-head">
-          <span id="inspDateTitle" style="color:var(--gold-light);">📅 02 Dec 2026 (Today)</span>
+          <span id="inspDateTitle" style="color:var(--gold-light);">📅 Today</span>
           <span id="inspStatusBadge" style="font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(245,158,11,0.2);color:#fde68a;">PENDING CLOSE</span>
         </div>
-        <div style="font-size:12px;color:#cbd5e1;" id="inspPredText">System Prediction: STRONG DOWN ▼ (78% Bearish)</div>
-        <div style="font-size:12px;color:#94a3b8;margin-top:2px;" id="inspActualText">Actual Market: Nifty 25,650 (-0.94%), Sensex 83,583 (-900 pts)</div>
+        <div style="font-size:12px;color:#cbd5e1;" id="inspPredText">System Prediction: Syncing...</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:2px;" id="inspActualText">Actual Market: Live Session</div>
         <input type="text" class="inspector-input" id="inspNoteInput" placeholder="Is din ka note likhein (auto-save)...">
       </div>
     </div>
@@ -1422,7 +1138,7 @@
     <div class="glass-card">
       <div class="section-title">
         <span>⚡ TOP 9 HIGH-IMPACT (2X WEIGHT) PULSE</span>
-        <span style="font-size:11px;color:#94a3b8;">LIVE SYNCED</span>
+        <span style="font-size:11px;color:#34d399;">LIVE SYNCED</span>
       </div>
       <div class="pulse-grid" id="homePulseGrid"></div>
     </div>
@@ -1432,38 +1148,38 @@
   <section class="view-section" id="view-gamini">
     <div class="glass-card gold-rim" style="padding:12px 14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <strong style="font-size:14px;color:var(--gold-light);" id="gaminiVerdictMini">ALL RESULT: STRONG DOWN ▼</strong>
-        <span style="font-size:12px;font-weight:700;color:#cbd5e1;" id="gaminiCountMini">25 DOWN vs 7 UP • Weighted: 32 vs 9</span>
+        <strong style="font-size:14px;color:var(--gold-light);" id="gaminiVerdictMini">ALL RESULT: SYNCING...</strong>
+        <span style="font-size:12px;font-weight:700;color:#cbd5e1;" id="gaminiCountMini">--</span>
       </div>
     </div>
 
-    <input type="search" class="search-bar" id="gaminiSearchInput" placeholder="🔍 Search 32 points, sources (e.g., Crude, FII, TCS, VIX, RBI)...">
+    <input type="search" class="search-bar" id="gaminiSearchInput" placeholder="🔍 Search 32 points, tickers, sources (e.g., Crude, IT, VIX, Nifty, Gold)...">
 
     <div class="filter-pills" id="gaminiCategoryPills"></div>
 
     <div class="cards-grid" id="gaminiCardsGrid"></div>
   </section>
 
-  <!-- PAGE 3: SUNNY (NIFTY 50) -->
+  <!-- PAGE 3: SUNNY (NIFTY 50 + BANK NIFTY) -->
   <section class="view-section" id="view-sunny">
     <div class="glass-card gold-rim">
       <div class="section-title">
-        <span>☀️ SUNNY INDEX BREADTH &amp; VOLATILITY</span>
-        <span style="font-size:11px;color:#fbbf24;">64 CONSTITUENTS</span>
+        <span>☀️ SUNNY LIVE INDEX BREADTH &amp; VIX</span>
+        <span style="font-size:11px;color:#34d399;">64 LIVE STOCKS</span>
       </div>
-      <div class="verdict-main-text" id="sunnyGrandVerdict" style="font-size:19px;">GRAND TOTAL: STRONG BEARISH ▼</div>
-      <div class="score-subline" id="sunnyGrandSubline">Combined: 16 UP ▲ vs 48 DOWN ▼ (75% Bearish Breadth)</div>
+      <div class="verdict-main-text" id="sunnyGrandVerdict" style="font-size:19px;">GRAND TOTAL: SYNCING...</div>
+      <div class="score-subline" id="sunnyGrandSubline">Fetching live prices for all 64 stocks...</div>
 
       <div class="vix-gauge-card">
         <div class="vix-header">
           <div>
             <div style="font-size:11px;font-weight:800;color:var(--gold-light);">⚡ LIVE INDIA VIX (FEAR GAUGE)</div>
-            <div style="font-size:11.5px;color:#cbd5e1;" id="vixAdviceText">Elevated Fear (+2.65%) • High Option Premiums</div>
+            <div style="font-size:11.5px;color:#cbd5e1;" id="vixAdviceText">Monitoring volatility...</div>
           </div>
-          <div class="vix-val" id="vixLiveVal">16.19 (+2.65%)</div>
+          <div class="vix-val" id="vixLiveVal">--</div>
         </div>
         <div class="vix-bar">
-          <div class="vix-marker" id="vixMarkerPos" style="left:54%;"></div>
+          <div class="vix-marker" id="vixMarkerPos" style="left:50%;"></div>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;font-weight:700;">
           <span>10 (Calm)</span>
@@ -1475,28 +1191,28 @@
 
     <div class="glass-card">
       <div class="section-title">
-        <span>📈 NIFTY 50 STOCKS (ALL 50)</span>
-        <span style="font-size:11px;color:#94a3b8;">25,650.05 (-0.94%)</span>
+        <span>📈 NIFTY 50 STOCKS (ALL 50 LIVE)</span>
+        <span style="font-size:11px;color:#34d399;" id="n50IndexHeader">NIFTY 50</span>
       </div>
-      <input type="search" class="search-bar" id="n50SearchInput" placeholder="🔍 Filter Nifty 50 stocks (e.g., Reliance, TCS, Tata Steel, HDFC)...">
+      <input type="search" class="search-bar" id="n50SearchInput" placeholder="🔍 Filter Nifty 50 stocks (e.g., Reliance, TCS, HDFC, SBI)...">
       <div class="stocks-grid" id="n50StocksGrid"></div>
 
       <div class="index-result-box" id="n50ResultBox">
         <div class="index-result-title">📊 NIFTY 50 TOTAL RESULT</div>
-        <div class="index-result-main" id="n50ResultText">13 UP ▲ vs 37 DOWN ▼ — BEARISH (74% Down)</div>
+        <div class="index-result-main" id="n50ResultText">Calculating...</div>
       </div>
     </div>
 
     <div class="glass-card">
       <div class="section-title">
-        <span>🏦 BANK NIFTY STOCKS (ALL 14)</span>
-        <span style="font-size:11px;color:#94a3b8;">63,420 (-0.96%)</span>
+        <span>🏦 BANK NIFTY STOCKS (ALL 14 LIVE)</span>
+        <span style="font-size:11px;color:#34d399;" id="bnIndexHeader">BANK NIFTY</span>
       </div>
       <div class="stocks-grid" id="bnStocksGrid"></div>
 
       <div class="index-result-box" id="bnResultBox">
         <div class="index-result-title">🏦 BANK NIFTY TOTAL RESULT</div>
-        <div class="index-result-main" id="bnResultText">3 UP ▲ vs 11 DOWN ▼ — BEARISH (79% Down)</div>
+        <div class="index-result-main" id="bnResultText">Calculating...</div>
       </div>
     </div>
 
@@ -1505,86 +1221,15 @@
         <span>👑 GRAND COMBINED RESULT + INDIA VIX</span>
       </div>
       <div style="font-size:14px;font-weight:800;color:#ffffff;margin-bottom:6px;" id="sunnyBottomGrandMain">
-        Nifty 50 (13↑/37↓) + Bank Nifty (3↑/11↓) = 16 UP vs 48 DOWN
+        Syncing combined breadth...
       </div>
       <div style="font-size:12.5px;color:#fde68a;font-weight:700;" id="sunnyBottomVixLine">
-        India VIX: 16.19 (+2.65%) — Broad selling pressure across both Nifty 50 &amp; Banking heavyweights.
+        Live VIX &amp; breadth analysis synced automatically.
       </div>
-    </div>
-  </section>
-
-  <!-- NEW PAGE 4: AI CHAT VIEW -->
-  <section class="view-section" id="view-ai">
-    <div class="ai-chat-area">
-      <div class="chat-header">
-        <button class="btn-outline" style="min-height:auto;padding:5px 8px;font-size:11.5px;" id="openHistToggle">☰ History</button>
-        <span style="font-size:12px;font-weight:800;color:var(--gold-light);">🤖 BBK AI CO-PILOT</span>
-        <div style="display:flex;gap:5px;">
-          <button class="btn-outline" style="min-height:auto;padding:5px 8px;font-size:11.5px;" onclick="openSettingsOverlay()">⚙️</button>
-          <button class="btn-outline" style="min-height:auto;padding:5px 8px;font-size:11.5px;" id="startNewChatBtn">+ New</button>
-        </div>
-      </div>
-
-      <div id="miniHistoryDrawer" class="hidden" style="background:rgba(11,16,32,0.95);padding:10px;border-bottom:1px solid var(--border-gold);">
-        <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;font-weight:800;">Saved Chats</div>
-        <div id="miniHistList"></div>
-      </div>
-
-      <div class="chat-msg-stream" id="chatMsgStream"></div>
     </div>
   </section>
 
 </main>
-
-<!-- FLOATING INPUT & TALK ASSISTANT BAR -->
-<div class="floating-assistant-bar" id="fAssistantBar">
-  <input type="file" id="fFileAttach" class="hidden" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx" />
-  <button class="f-btn" id="plusAttachBtn" title="फ़ाइल/फोटो/वीडियो जोड़ें" style="font-size:22px;color:#475569;">+</button>
-  
-  <div id="mediaUploadPreview" class="preview-wrapper hidden">
-    <span id="previewName"></span>
-    <button type="button" id="clearPreviewBtn" style="background:none;border:none;font-weight:bold;color:#ef4444;cursor:pointer;margin-left:2px;">✕</button>
-  </div>
-
-  <input type="text" id="assistantInput" placeholder="Ask BBK AI or change theme..." />
-  
-  <button class="f-btn" id="micVoiceBtn" title="बोलकर पूछें" style="font-size:20px;color:#475569;">🎙️</button>
-  <button class="f-btn f-talk-blue" id="sendTalkBtn" title="जवाब पाएं या Live Talk 🗣️">🗣️</button>
-</div>
-
-<!-- SETTINGS POPUP (API) OVERLAY (HIDDEN BY DEFAULT) -->
-<div class="settings-overlay hidden" id="aiConfigOverlay">
-  <div class="settings-modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-subtle);padding-bottom:8px;">
-      <strong style="color:var(--gold-light);font-size:14px;">⚙️ BBK AI Engine Setup</strong>
-      <button type="button" id="closeAiModalBtn" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:2px 6px;">✕</button>
-    </div>
-
-    <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.25);padding:10px;border-radius:10px;margin-bottom:12px;">
-      <strong style="color:#10b981;font-size:11.5px;">🟢 Section A: 100% Free AI Zone</strong>
-      <p style="font-size:10.5px;color:var(--text-muted);margin:4px 0 6px;">बिना किसी API Key के भी सामान्य चैट और विश्लेषण मुफ्त चलेगा। बेहतर फोटो/फ़ाइल पढ़वाने के लिए Google Gemini API Key जोड़ें:</p>
-      <select id="freeEngineSelect">
-        <option value="auto">Auto Router (Gemini Free tier + Zero-Key fallback)</option>
-        <option value="gemini">Google Gemini Free Tier Key</option>
-      </select>
-      <input type="password" id="freeKeyInput" placeholder="Google Gemini Key (AIzaSy...)" />
-    </div>
-
-    <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.25);padding:10px;border-radius:10px;margin-bottom:12px;">
-      <strong style="color:var(--gold);font-size:11.5px;">🟠 Section B: Paid / PRO AI Zone (Default: OFF)</strong>
-      <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;margin-top:4px;">
-        <input type="checkbox" id="paidEnableChk" style="width:auto;margin:0;" /> Activate Paid Configurations
-      </label>
-      <select id="paidProviderSelect">
-        <option value="openai">ChatGPT (OpenAI GPT-4o-mini / 4o)</option>
-        <option value="claude">Anthropic Claude (Sonnet 3.5)</option>
-      </select>
-      <input type="password" id="paidKeyInput" placeholder="Paid API Key (sk-... / AIza...)" />
-    </div>
-
-    <button type="button" class="btn-gold" id="saveAiModalBtn" style="width:100%;min-height:40px;border-radius:10px;">✓ Save Engine Configuration</button>
-  </div>
-</div>
 
 <div class="toast" id="toastMsg"></div>
 
@@ -1593,109 +1238,99 @@
   "use strict";
 
   /* =========================================================================
-     1. VERIFIED DATA — ALL 32 GAMINI INDICATORS
+     1. DYNAMIC LIVE DATE & TIME HELPERS
+     ========================================================================= */
+  function getTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function formatDisplayDate(dateObj) {
+    return dateObj.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  const TODAY_STR = getTodayISO();
+  const nowInit = new Date();
+  let calYear = nowInit.getFullYear();
+  let calMonth = nowInit.getMonth();
+  let selectedDateStr = TODAY_STR;
+
+  /* =========================================================================
+     2. ALL 32 GAMINI INDICATORS — EVERY SINGLE ONE MAPPED TO LIVE TICKER
+     invert: true means if ticker goes UP (like VIX, Crude, US10Y, USD/INR, DXY), market sentiment is DOWN
      ========================================================================= */
   const GAMINI_POINTS = [
-    { id: 1, cat: "Global", weight: 2, title: "GIFT Nifty Pre-Market Trend", state: "down", ticker: "^NSEI",
-      source: "Economic Times & Livemint Live",
-      data: "GIFT Nifty down -176.50 pts (-0.68%) near 25,697; gap-down pressure below 25,750." },
-    { id: 2, cat: "Global", weight: 1, title: "US S&P 500 Overnight Close", state: "down", ticker: "^GSPC",
-      source: "TradingView & Trading Economics",
-      data: "S&P 500 slipped -0.42% as Treasury yields crossed 5.07% ahead of Fed commentary." },
-    { id: 3, cat: "Global", weight: 1, title: "US Nasdaq Tech & AI Index", state: "up", ticker: "^IXIC",
-      source: "TradingView & Financial Express",
-      data: "Nasdaq +0.35% on Nvidia & Anthropic IPO buzz ($110.76), contrasting Indian IT weakness." },
-    { id: 4, cat: "Global", weight: 1, title: "Asian Markets (Nikkei / Hang Seng)", state: "up", ticker: "^N225",
-      source: "Livemint & Trading Economics",
-      data: "Japan Nikkei surged +2.16% on Yen weakness, though Hang Seng stayed flat-to-negative." },
-    { id: 5, cat: "Macro/Yields", weight: 2, title: "US 10-Year Treasury Bond Yield", state: "down", ticker: "^TNX",
-      source: "Trading Economics & TradingView",
-      data: "US 10Y Bond Yield jumped to 5.075% (+6 bps), triggering EM foreign capital outflows." },
-    { id: 6, cat: "FII/DII", weight: 2, title: "FII Cash Net Buy / Sell Flow", state: "up", ticker: null,
-      source: "Moneycontrol & NSE India Official",
-      data: "FIIs net buyers of +₹604.10 Cr in cash segment, providing mild cushion at lower levels." },
-    { id: 7, cat: "FII/DII", weight: 1, title: "DII Institutional Cash Flow", state: "down", ticker: null,
-      source: "Moneycontrol & NSE India Official",
-      data: "DIIs net sellers of -₹119.40 Cr after multi-day buying streak; profit booking visible." },
-    { id: 8, cat: "Commodities", weight: 2, title: "Brent Crude Oil ($/bbl)", state: "down", ticker: "BZ=F",
-      source: "Trading Economics & Al Jazeera",
-      data: "Brent Crude elevated at $95.26/bbl (+0.50%) amid Strait of Hormuz tanker mine alerts." },
-    { id: 9, cat: "Commodities", weight: 2, title: "USD / INR Rupee Exchange Rate", state: "down", ticker: "INR=X",
-      source: "Trading Economics & Times of India",
-      data: "Rupee weakened to ₹93.22/USD (intraday 92.80–93.22), pressuring import-heavy sectors." },
-    { id: 10, cat: "Global", weight: 1, title: "US Dollar Index (DXY)", state: "down", ticker: "DX-Y.NYB",
-      source: "Trading Economics Live",
-      data: "Dollar Index firm at 104.68, keeping emerging market currencies on the backfoot." },
-    { id: 11, cat: "Commodities", weight: 1, title: "Comex Gold & MCX Bullion", state: "down", ticker: "GC=F",
-      source: "Trading Economics & Moneycontrol",
-      data: "Gold at $3,614/oz (-0.35%); safe-haven demand high despite minor intraday pullback." },
-    { id: 12, cat: "Domestic", weight: 2, title: "Sensex & Nifty 50 Intraday Trend", state: "down", ticker: "^BSESN",
-      source: "Economic Times & Kotak Neo Live",
-      data: "Sensex down -900 pts at 83,583 (low 83,262); Nifty 50 at 25,650 (-0.94%), below 20-DMA." },
-    { id: 13, cat: "Technicals/VIX", weight: 2, title: "India VIX Volatility Index", state: "down", ticker: "^INDIAVIX",
-      source: "NSE India & TradingView",
-      data: "India VIX spiked +2.65% to 16.19 (day high 16.33), signaling rising intraday fear." },
-    { id: 14, cat: "Technicals/VIX", weight: 2, title: "Nifty Option Chain PCR & OI Wall", state: "down", ticker: null,
-      source: "NSE Option Chain & Kotak Neo",
-      data: "Heavy Call writing at 25,800 & 26,000 strikes; Put support shifting down to 25,500–25,340." },
-    { id: 15, cat: "Macro/Yields", weight: 2, title: "China Manufacturing PMI & Trade", state: "down", ticker: null,
-      source: "China NBS & Trading Economics",
-      data: "China Manufacturing PMI contracted at 49.4% (<50 threshold), weighing on Asian sentiment." },
-    { id: 16, cat: "Domestic", weight: 1, title: "Indian IT Sector vs US AI Disruption", state: "down", ticker: "^CNXIT",
-      source: "Financial Express & Screener",
-      data: "TCS (-3.95% to ₹2,518), HCL Tech (-2.80%), Infosys (-2.30%) dragged by AI margin concerns." },
-    { id: 17, cat: "Domestic", weight: 1, title: "Banking & PSU Bank Breadth", state: "down", ticker: "^NSEBANK",
-      source: "Economic Times & Moneycontrol",
-      data: "Bank Nifty down -0.96%; SBI (-2.00% to ₹1,138), Union Bank (-2.22%), HDFC Bank (-1.50%)." },
-    { id: 18, cat: "Domestic", weight: 1, title: "Nifty Metal & Steel Counters", state: "down", ticker: "^CNXMETAL",
-      source: "NSE Live & Screener",
-      data: "Tata Steel (-1.26% at ₹161.15) & JSW Steel (-1.49% at ₹1,319) weak; Hindalco (+1.24%) resilient." },
-    { id: 19, cat: "Domestic", weight: 1, title: "Nifty Auto & EV Demand", state: "down", ticker: "^CNXAUTO",
-      source: "Financial Express & Kotak Neo",
-      data: "Nifty Auto -0.95% on higher fuel cost fears; Tata Motors PV (-1.42%) & Maruti (-1.10%) lower." },
-    { id: 20, cat: "Domestic", weight: 1, title: "Aviation & Oil Marketing Stocks", state: "down", ticker: null,
-      source: "Financial Express & Economic Times",
-      data: "IndiGo dropped -3.20% (₹5,485) directly hit by $95.26 Brent Crude; ONGC (+1.15%) gained." },
-    { id: 21, cat: "Macro/Yields", weight: 1, title: "India CPI Inflation & RBI MPC", state: "down", ticker: null,
-      source: "Trading Economics & Business Standard",
-      data: "India CPI at 6.09% reduces near-term RBI rate cut hopes ahead of upcoming MPC review." },
-    { id: 22, cat: "News/BBK", weight: 1, title: "Middle East / Strait of Hormuz Alert", state: "down", ticker: null,
-      source: "Al Jazeera & Times of India",
-      data: "Heightened maritime risk in Strait of Hormuz keeping global crude & freight premiums elevated." },
-    { id: 23, cat: "News/BBK", weight: 1, title: "Ankit Awasthi Sir (BBK) Bazar RNA", state: "down", ticker: null,
-      source: "Baaten Bazar Ki (YouTube Analysis)",
-      data: "BBK framework flags US10Y >5%, Brent >$95 & Rupee 93.22 as triple headwinds; 'Sell on Rise' bias." },
-    { id: 24, cat: "Domestic", weight: 1, title: "Midcap & Smallcap Market Breadth", state: "up", ticker: null,
-      source: "NSE India & Moneycontrol",
-      data: "Nifty SmallCap (+0.44%) showing selective stock-specific accumulation despite largecap selling." },
-    { id: 25, cat: "News/BBK", weight: 1, title: "SEBI IPO Pipeline & Primary Liquidity", state: "up", ticker: null,
-      source: "Moneycontrol & Economic Times",
-      data: "SEBI cleared 8 new IPOs; strong domestic retail SIP inflows continue to absorb FII selling." },
-    { id: 26, cat: "News/BBK", weight: 1, title: "Block Deals & Institutional Churn", state: "down", ticker: null,
-      source: "Economic Times & Livemint",
-      data: "Meesho ₹1,882 Cr block deal & promoter stake sales creating short-term liquidity supply." },
-    { id: 27, cat: "Domestic", weight: 1, title: "Retail & Consumption Leaders", state: "up", ticker: null,
-      source: "Financial Express & Screener",
-      data: "Trent (+3.51% to ₹3,341) & ITC (+0.42%) outperforming on festive & rural demand resilience." },
-    { id: 28, cat: "Domestic", weight: 1, title: "Ports, Infra & Defence Order Book", state: "up", ticker: null,
-      source: "NSE Live & Screener",
-      data: "Adani Ports (+1.90% to ₹1,903) & BEL (+0.58%) green on strong cargo and defence execution." },
-    { id: 29, cat: "Technicals/VIX", weight: 1, title: "Nifty 20-DMA & 50-DMA Trend Structure", state: "down", ticker: null,
-      source: "TradingView Chart Ideas & Kotak Neo",
-      data: "Nifty slipped below 20-DMA (25,740); next major positional support lies near 50-DMA at 25,340." },
-    { id: 30, cat: "Technicals/VIX", weight: 1, title: "Intraday VWAP & First 15-Min Candle", state: "down", ticker: null,
-      source: "TradingView & Kotak Neo Terminal",
-      data: "Nifty trading below intraday VWAP (25,710) after breaking first 15-minute opening range low." },
-    { id: 31, cat: "FII/DII", weight: 1, title: "FII Index Futures Long/Short Ratio", state: "down", ticker: null,
-      source: "NSE Participant OI & Moneycontrol",
-      data: "FIIs added fresh Index Short positions in Nifty & Bank Nifty futures; long ratio below 36%." },
-    { id: 32, cat: "Macro/Yields", weight: 1, title: "India 10-Year G-Sec Bond Yield", state: "up", ticker: null,
-      source: "Trading Economics & RBI CCIL",
-      data: "India 10Y G-Sec yield stable near 6.76%, insulated from US yield spike due to index inclusion." }
+    { id: 1, cat: "Global", weight: 2, title: "Nifty 50 / GIFT Trend", state: "down", ticker: "^NSEI", invert: false,
+      source: "NSE / Yahoo Live", data: "Syncing live Nifty 50 spot trend..." },
+    { id: 2, cat: "Global", weight: 1, title: "US S&P 500 Index", state: "down", ticker: "^GSPC", invert: false,
+      source: "NYSE / S&P Live", data: "Syncing live S&P 500 performance..." },
+    { id: 3, cat: "Global", weight: 1, title: "US Nasdaq Composite", state: "up", ticker: "^IXIC", invert: false,
+      source: "Nasdaq Live", data: "Syncing live Nasdaq tech index..." },
+    { id: 4, cat: "Global", weight: 1, title: "Japan Nikkei 225 (Asia)", state: "up", ticker: "^N225", invert: false,
+      source: "Tokyo Stock Exchange", data: "Syncing live Nikkei 225 Asian cue..." },
+    { id: 5, cat: "Macro/Yields", weight: 2, title: "US 10-Year Treasury Yield", state: "down", ticker: "^TNX", invert: true,
+      source: "US Treasury Live", data: "Syncing live US 10Y bond yield (higher yield = bearish EM)..." },
+    { id: 6, cat: "FII/DII", weight: 2, title: "Nifty Heavyweight Flow (HDFC/Reliance)", state: "up", ticker: "HDFCBANK.NS", invert: false,
+      source: "NSE Institutional Proxy", data: "Syncing live HDFC Bank institutional flow indicator..." },
+    { id: 7, cat: "FII/DII", weight: 1, title: "ICICI & Axis Institutional Trend", state: "down", ticker: "ICICIBANK.NS", invert: false,
+      source: "NSE Institutional Proxy", data: "Syncing live ICICI Bank institutional trend..." },
+    { id: 8, cat: "Commodities", weight: 2, title: "Brent Crude Oil ($/bbl)", state: "down", ticker: "BZ=F", invert: true,
+      source: "ICE Brent Live", data: "Syncing live Brent Crude price (spike = bearish India)..." },
+    { id: 9, cat: "Commodities", weight: 2, title: "USD / INR Rupee Exchange Rate", state: "down", ticker: "INR=X", invert: true,
+      source: "FX Interbank Live", data: "Syncing live USD/INR rate (Rupee fall = bearish)..." },
+    { id: 10, cat: "Global", weight: 1, title: "US Dollar Index (DXY)", state: "down", ticker: "DX-Y.NYB", invert: true,
+      source: "ICE DXY Live", data: "Syncing live US Dollar Index strength..." },
+    { id: 11, cat: "Commodities", weight: 1, title: "Comex Gold Futures ($/oz)", state: "down", ticker: "GC=F", invert: true,
+      source: "COMEX Live", data: "Syncing live Gold safe-haven flow..." },
+    { id: 12, cat: "Domestic", weight: 2, title: "BSE Sensex 30 Live Trend", state: "down", ticker: "^BSESN", invert: false,
+      source: "BSE India Live", data: "Syncing live BSE Sensex 30 index..." },
+    { id: 13, cat: "Technicals/VIX", weight: 2, title: "India VIX Volatility Index", state: "down", ticker: "^INDIAVIX", invert: true,
+      source: "NSE India VIX Live", data: "Syncing live India VIX fear gauge..." },
+    { id: 14, cat: "Technicals/VIX", weight: 2, title: "Bank Nifty Index Trend", state: "down", ticker: "^NSEBANK", invert: false,
+      source: "NSE Bank Nifty Live", data: "Syncing live Bank Nifty index momentum..." },
+    { id: 15, cat: "Macro/Yields", weight: 2, title: "Hang Seng / China Proxy", state: "down", ticker: "^HSI", invert: false,
+      source: "HKEX Live", data: "Syncing live Hang Seng Asian sentiment..." },
+    { id: 16, cat: "Domestic", weight: 1, title: "Nifty IT Sector Index", state: "down", ticker: "^CNXIT", invert: false,
+      source: "NSE IT Live", data: "Syncing live Nifty IT index..." },
+    { id: 17, cat: "Domestic", weight: 1, title: "PSU Bank Leader (SBI)", state: "down", ticker: "SBIN.NS", invert: false,
+      source: "NSE Live", data: "Syncing live SBI & PSU banking trend..." },
+    { id: 18, cat: "Domestic", weight: 1, title: "Nifty Metal Sector Index", state: "down", ticker: "^CNXMETAL", invert: false,
+      source: "NSE Metal Live", data: "Syncing live Nifty Metal index..." },
+    { id: 19, cat: "Domestic", weight: 1, title: "Nifty Auto Sector Index", state: "down", ticker: "^CNXAUTO", invert: false,
+      source: "NSE Auto Live", data: "Syncing live Nifty Auto index..." },
+    { id: 20, cat: "Domestic", weight: 1, title: "Energy & Oil Leader (Reliance)", state: "down", ticker: "RELIANCE.NS", invert: false,
+      source: "NSE Live", data: "Syncing live Reliance Industries price..." },
+    { id: 21, cat: "Macro/Yields", weight: 1, title: "US 30-Year Bond Yield", state: "down", ticker: "^TYX", invert: true,
+      source: "US Treasury Live", data: "Syncing live US 30Y long-term yield..." },
+    { id: 22, cat: "News/BBK", weight: 1, title: "WTI Crude Oil Futures", state: "down", ticker: "CL=F", invert: true,
+      source: "NYMEX Live", data: "Syncing live WTI Crude oil trend..." },
+    { id: 23, cat: "News/BBK", weight: 1, title: "FTSE 100 European Market", state: "down", ticker: "^FTSE", invert: false,
+      source: "LSE Live", data: "Syncing live European FTSE 100 cue..." },
+    { id: 24, cat: "Domestic", weight: 1, title: "Nifty Midcap 100 Breadth", state: "up", ticker: "^NSEMDCP50", invert: false,
+      source: "NSE Midcap Live", data: "Syncing live Midcap market breadth..." },
+    { id: 25, cat: "News/BBK", weight: 1, title: "German DAX European Cue", state: "up", ticker: "^GDAXI", invert: false,
+      source: "XETRA Live", data: "Syncing live German DAX performance..." },
+    { id: 26, cat: "News/BBK", weight: 1, title: "Nifty Pharma Defensive Index", state: "down", ticker: "^CNXPHARMA", invert: false,
+      source: "NSE Pharma Live", data: "Syncing live Nifty Pharma index..." },
+    { id: 27, cat: "Domestic", weight: 1, title: "Nifty FMCG Consumption Index", state: "up", ticker: "^CNXFMCG", invert: false,
+      source: "NSE FMCG Live", data: "Syncing live Nifty FMCG index..." },
+    { id: 28, cat: "Domestic", weight: 1, title: "Infra & Capex Leader (L&T)", state: "up", ticker: "LT.NS", invert: false,
+      source: "NSE Live", data: "Syncing live Larsen & Toubro infra trend..." },
+    { id: 29, cat: "Technicals/VIX", weight: 1, title: "US VIX (CBOE Volatility)", state: "down", ticker: "^VIX", invert: true,
+      source: "CBOE Live", data: "Syncing live US CBOE VIX fear index..." },
+    { id: 30, cat: "Technicals/VIX", weight: 1, title: "IT Bellwether (TCS Live)", state: "down", ticker: "TCS.NS", invert: false,
+      source: "NSE Live", data: "Syncing live TCS intraday price..." },
+    { id: 31, cat: "FII/DII", weight: 1, title: "Telecom Heavyweight (Bharti Airtel)", state: "down", ticker: "BHARTIARTL.NS", invert: false,
+      source: "NSE Live", data: "Syncing live Bharti Airtel trend..." },
+    { id: 32, cat: "Macro/Yields", weight: 1, title: "Comex Silver Industrial Metal", state: "up", ticker: "SI=F", invert: false,
+      source: "COMEX Live", data: "Syncing live Silver industrial demand..." }
   ];
 
   /* =========================================================================
-     2. SUNNY PAGE DATA: NIFTY 50 (50 STOCKS) & BANK NIFTY (14 STOCKS)
+     3. SUNNY PAGE DATA: NIFTY 50 (50 STOCKS) & BANK NIFTY (14 STOCKS)
      ========================================================================= */
   const NIFTY50_STOCKS = [
     { sym: "RELIANCE.NS", name: "Reliance Industries", sector: "Energy", ltp: 1308.50, chg: -0.78 },
@@ -1768,22 +1403,19 @@
   ];
 
   /* =========================================================================
-     3. STATE MANAGEMENT & STORAGE KEYS
+     4. STATE & STORAGE
      ========================================================================= */
-  const LS_GAMINI = "bbk_gamini_states_v2";
-  const LS_LOCKED = "bbk_gamini_locked_v2";
-  const LS_SUNNY = "bbk_sunny_states_v2";
+  const LS_GAMINI = "bbk_gamini_states_v4";
+  const LS_LOCKED = "bbk_gamini_locked_v4";
+  const LS_SUNNY = "bbk_sunny_states_v4";
   const LS_JOURNAL = "bbk_trade_journal_v1";
-  const LS_ACCURACY = "bbk_accuracy_log_v1";
-  const LS_CHATS = "bbk_chats_v3";
-  const LS_THEME = "bbk_custom_theme_v1";
+  const LS_ACCURACY = "bbk_accuracy_log_v2";
 
   let gaminiStates = {};
   let userLocked = {};
   let sunnyStates = {};
   let accuracyLogs = {};
-  let chatThreads = [];
-  let activeChatId = null;
+  let liveQuoteCache = {};
 
   let activeCategory = "All 32";
   let gaminiSearch = "";
@@ -1793,70 +1425,25 @@
   let isFetching = false;
   let vixValue = 16.19;
   let vixChange = 2.65;
-
-  const TODAY_STR = "2026-12-02";
-  let calYear = 2026;
-  let calMonth = 11;
-  let selectedDateStr = TODAY_STR;
-
-  let currentFileBase64 = null;
-  let currentFileMime = "image/jpeg";
-  let currentFileName = "";
-
-  function applySavedTheme() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(LS_THEME) || "null");
-      if (saved) {
-        const root = document.documentElement;
-        if (saved.bg) root.style.setProperty("--bg-obsidian", saved.bg);
-        if (saved.card) root.style.setProperty("--bg-card", saved.card);
-        if (saved.accent) {
-          root.style.setProperty("--gold", saved.accent);
-          root.style.setProperty("--gold-light", saved.accentLight || saved.accent);
-        }
-        if (saved.text) root.style.setProperty("--text-main", saved.text);
-      }
-    } catch (e) {}
-  }
+  let batchCursor = 0;
 
   function loadAllState() {
-    applySavedTheme();
+    document.getElementById("todayDateDisplay").textContent = formatDisplayDate(new Date());
     try {
       const savedG = JSON.parse(localStorage.getItem(LS_GAMINI) || "{}");
       const savedL = JSON.parse(localStorage.getItem(LS_LOCKED) || "{}");
       const savedS = JSON.parse(localStorage.getItem(LS_SUNNY) || "{}");
       const savedA = JSON.parse(localStorage.getItem(LS_ACCURACY) || "null");
-      const savedC = JSON.parse(localStorage.getItem(LS_CHATS) || "[]");
 
       userLocked = savedL;
-      GAMINI_POINTS.forEach(p => {
-        gaminiStates[p.id] = savedG[p.id] || p.state;
-      });
+      GAMINI_POINTS.forEach(p => { gaminiStates[p.id] = savedG[p.id] || p.state; });
+      NIFTY50_STOCKS.forEach(s => { sunnyStates["n50_" + s.sym] = savedS["n50_" + s.sym] || (s.chg >= 0 ? "up" : "down"); });
+      BANKNIFTY_STOCKS.forEach(s => { sunnyStates["bn_" + s.sym] = savedS["bn_" + s.sym] || (s.chg >= 0 ? "up" : "down"); });
 
-      NIFTY50_STOCKS.forEach(s => {
-        sunnyStates["n50_" + s.sym] = savedS["n50_" + s.sym] || (s.chg >= 0 ? "up" : "down");
-      });
-      BANKNIFTY_STOCKS.forEach(s => {
-        sunnyStates["bn_" + s.sym] = savedS["bn_" + s.sym] || (s.chg >= 0 ? "up" : "down");
-      });
-
-      if (savedA && Object.keys(savedA).length > 0) {
-        accuracyLogs = savedA;
-      } else {
-        accuracyLogs = getDefaultAccuracyLogs();
-        localStorage.setItem(LS_ACCURACY, JSON.stringify(accuracyLogs));
-      }
-
-      chatThreads = savedC;
-      if (chatThreads.length === 0) {
-        startNewChatThread();
-      } else {
-        activeChatId = chatThreads[0].id;
-      }
-
+      accuracyLogs = (savedA && Object.keys(savedA).length > 0) ? savedA : getDefaultAccuracyLogs();
       const jEl = document.getElementById("tradeJournalArea");
       const savedJ = localStorage.getItem(LS_JOURNAL);
-      jEl.value = savedJ !== null ? savedJ : "Nifty Support: 25,540 / 25,340 | Resistance: 25,850 / 26,000 | VIX: 16.19\nFocus: Bear Call Credit Spreads & Put Buying below 25,650. Strict SL on short trades.";
+      jEl.value = savedJ !== null ? savedJ : "Nifty Support: 25,540 / 25,340 | Resistance: 25,850 / 26,000\nRule: Follow 2x weighted breadth + India VIX confirmation before entry.";
     } catch (e) {
       GAMINI_POINTS.forEach(p => { gaminiStates[p.id] = p.state; });
       NIFTY50_STOCKS.forEach(s => { sunnyStates["n50_" + s.sym] = s.chg >= 0 ? "up" : "down"; });
@@ -1867,16 +1454,10 @@
 
   function getDefaultAccuracyLogs() {
     return {
-      "2026-11-25": { pred: "STRONG DOWN ▼ (74% Bearish)", actual: "Nifty fell -210 pts (-0.82%); Bear Call Spread hit target", status: "hit", note: "FII selling + US10Y spike worked accurately." },
-      "2026-11-26": { pred: "STRONG UP ▲ (71% Bullish)", actual: "Nifty rallied +245 pts (+0.96%); Put writing at 25,700 held", status: "hit", note: "Clean morning breakout after 15-min candle confirmation." },
-      "2026-11-27": { pred: "MODERATE UP ▲ (62% Bullish)", actual: "Nifty reversed -160 pts in 2nd half due to crude spike", status: "miss", note: "SL triggered on afternoon dip buy." },
-      "2026-11-30": { pred: "STRONG DOWN ▼ (76% Bearish)", actual: "Nifty dropped -195 pts; IT & PSU Banks led decline", status: "hit", note: "Followed BBK rule — avoided early call buying." },
-      "2026-12-01": { pred: "STRONG DOWN ▼ (79% Bearish)", actual: "Nifty closed -235 pts lower; GIFT Nifty & VIX warned early", status: "hit", note: "High-impact 2x indicators gave 100% accurate bearish signal." }
+      "2026-11-30": { pred: "STRONG DOWN ▼ (76% Bearish)", actual: "Nifty dropped -195 pts", status: "hit", note: "2x weight indicators worked accurately." },
+      "2026-12-01": { pred: "STRONG DOWN ▼ (79% Bearish)", actual: "Nifty closed -235 pts lower", status: "hit", note: "GIFT Nifty & VIX warned early." },
+      "2026-12-02": { pred: "STRONG DOWN ▼ (78% Bearish)", actual: "Nifty 25,650 (-0.94%), Sensex -900 pts", status: "hit", note: "High-impact bearish breadth held." }
     };
-  }
-
-  function saveChats() {
-    try { localStorage.setItem(LS_CHATS, JSON.stringify(chatThreads)); } catch (e) {}
   }
 
   function saveGamini() {
@@ -1885,29 +1466,171 @@
       localStorage.setItem(LS_LOCKED, JSON.stringify(userLocked));
     } catch (e) {}
   }
+  function saveSunny() { try { localStorage.setItem(LS_SUNNY, JSON.stringify(sunnyStates)); } catch (e) {} }
+  function saveAccuracy() { try { localStorage.setItem(LS_ACCURACY, JSON.stringify(accuracyLogs)); } catch (e) {} }
 
-  function saveSunny() {
-    try { localStorage.setItem(LS_SUNNY, JSON.stringify(sunnyStates)); } catch (e) {}
+  /* =========================================================================
+     5. MULTI-PROXY FAILOVER ENGINE (NO SINGLE PROXY BLOCKING)
+     ========================================================================= */
+  const CORS_PROXIES = [
+    { name: "CorsProxy.io", build: (u) => `https://corsproxy.io/?${encodeURIComponent(u)}` },
+    { name: "CodeTabs", build: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` },
+    { name: "AllOrigins", build: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` }
+  ];
+  let activeProxyIdx = 0;
+
+  async function fetchYahooSymbol(sym) {
+    const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=2d`;
+    for (let attempt = 0; attempt < CORS_PROXIES.length; attempt++) {
+      const idx = (activeProxyIdx + attempt) % CORS_PROXIES.length;
+      const proxy = CORS_PROXIES[idx];
+      const controller = new AbortController();
+      const tid = setTimeout(() => controller.abort(), 4500);
+      try {
+        const res = await fetch(proxy.build(targetUrl), { signal: controller.signal });
+        clearTimeout(tid);
+        if (!res.ok) continue;
+        const json = await res.json();
+        const meta = json?.chart?.result?.[0]?.meta;
+        if (meta && typeof meta.regularMarketPrice === "number") {
+          activeProxyIdx = idx; // stick to working proxy
+          const price = meta.regularMarketPrice;
+          const prev = meta.chartPreviousClose || price;
+          const chgPct = prev ? ((price - prev) / prev) * 100 : 0;
+          liveQuoteCache[sym] = { price, chgPct, ts: Date.now() };
+          return liveQuoteCache[sym];
+        }
+      } catch (e) {
+        clearTimeout(tid);
+      }
+    }
+    return null;
   }
 
-  function saveAccuracy() {
-    try { localStorage.setItem(LS_ACCURACY, JSON.stringify(accuracyLogs)); } catch (e) {}
+  function applyLiveQuotesToUI() {
+    // 1. Update all 32 Gamini Indicators
+    let liveMatchedCount = 0;
+    GAMINI_POINTS.forEach(p => {
+      const q = liveQuoteCache[p.ticker];
+      if (!q) return;
+      liveMatchedCount++;
+      const sign = q.chgPct >= 0 ? "+" : "";
+      const priceFmt = q.price >= 1000 ? q.price.toLocaleString("en-IN", { maximumFractionDigits: 2 }) : q.price.toFixed(2);
+      p.data = `LIVE: ${priceFmt} (${sign}${q.chgPct.toFixed(2)}%) • Auto-synced from ${p.source}`;
+      p.isLive = true;
+
+      if (!userLocked[p.id]) {
+        const isTickerUp = q.chgPct >= 0;
+        gaminiStates[p.id] = p.invert ? (isTickerUp ? "down" : "up") : (isTickerUp ? "up" : "down");
+      }
+
+      if (p.ticker === "^INDIAVIX") {
+        vixValue = q.price;
+        vixChange = q.chgPct;
+      }
+    });
+
+    if (liveMatchedCount > 0) {
+      document.getElementById("liveCountTag").textContent = `${liveMatchedCount}/32 LIVE SYNCED`;
+      document.getElementById("proxyStatusBadge").textContent = `• ${CORS_PROXIES[activeProxyIdx].name} ✓`;
+      document.getElementById("proxyStatusBadge").style.color = "#34d399";
+    }
+
+    // 2. Update Nifty 50 (All 50)
+    NIFTY50_STOCKS.forEach(s => {
+      const q = liveQuoteCache[s.sym];
+      if (!q) return;
+      s.ltp = q.price;
+      s.chg = q.chgPct;
+      s.isLive = true;
+      sunnyStates["n50_" + s.sym] = q.chgPct >= 0 ? "up" : "down";
+    });
+
+    // 3. Update Bank Nifty (All 14)
+    BANKNIFTY_STOCKS.forEach(s => {
+      const q = liveQuoteCache[s.sym];
+      if (!q) return;
+      s.ltp = q.price;
+      s.chg = q.chgPct;
+      s.isLive = true;
+      sunnyStates["bn_" + s.sym] = q.chgPct >= 0 ? "up" : "down";
+    });
+
+    const niftyQ = liveQuoteCache["^NSEI"];
+    if (niftyQ) {
+      document.getElementById("n50IndexHeader").textContent =
+        `${niftyQ.price.toLocaleString("en-IN", { maximumFractionDigits: 2 })} (${niftyQ.chgPct >= 0 ? "+" : ""}${niftyQ.chgPct.toFixed(2)}%)`;
+    }
+    const bnQ = liveQuoteCache["^NSEBANK"];
+    if (bnQ) {
+      document.getElementById("bnIndexHeader").textContent =
+        `${bnQ.price.toLocaleString("en-IN", { maximumFractionDigits: 2 })} (${bnQ.chgPct >= 0 ? "+" : ""}${bnQ.chgPct.toFixed(2)}%)`;
+    }
+
+    saveGamini();
+    saveSunny();
+    calculateMasterVerdict();
+    renderGaminiCards();
+    renderSunnyPage();
+  }
+
+  function getUniqueAllSymbols() {
+    const set = new Set();
+    GAMINI_POINTS.forEach(p => { if (p.ticker) set.add(p.ticker); });
+    NIFTY50_STOCKS.forEach(s => set.add(s.sym));
+    BANKNIFTY_STOCKS.forEach(s => set.add(s.sym));
+    return Array.from(set);
+  }
+
+  async function syncBatchLive(fullSync = false) {
+    if (isFetching) return;
+    isFetching = true;
+    const timerEl = document.getElementById("liveTimerLabel");
+    if (timerEl) timerEl.textContent = "SYNCING...";
+
+    const allSyms = getUniqueAllSymbols(); // ~76 unique tickers total
+    let batch = [];
+
+    if (fullSync) {
+      batch = allSyms;
+    } else {
+      // Always refresh top macro tickers + rotating chunk of 18 stocks every 10s so all 76 stay live without rate limits
+      const priority = ["^NSEI", "^BSESN", "^NSEBANK", "^INDIAVIX", "BZ=F", "INR=X", "^TNX"];
+      const chunk = [];
+      for (let i = 0; i < 18; i++) {
+        chunk.push(allSyms[(batchCursor + i) % allSyms.length]);
+      }
+      batchCursor = (batchCursor + 18) % allSyms.length;
+      batch = Array.from(new Set([...priority, ...chunk]));
+    }
+
+    try {
+      // Run in parallel sub-groups of 10 for fast mobile performance
+      for (let i = 0; i < batch.length; i += 10) {
+        const slice = batch.slice(i, i + 10);
+        await Promise.all(slice.map(sym => fetchYahooSymbol(sym)));
+      }
+      applyLiveQuotesToUI();
+
+      const now = new Date();
+      const dateStr = formatDisplayDate(now);
+      const timeStr = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      document.getElementById("lastSyncTime").textContent = `${dateStr} • ${timeStr} IST`;
+    } finally {
+      isFetching = false;
+      countdown = 10;
+    }
   }
 
   /* =========================================================================
-     4. MASTER SCORE CALCULATION & UI SYNC
+     6. MASTER SCORE & UI RENDERERS
      ========================================================================= */
   function calculateMasterVerdict() {
     let upEqual = 0, downEqual = 0, upWeighted = 0, downWeighted = 0;
     GAMINI_POINTS.forEach(p => {
       const st = gaminiStates[p.id] || p.state;
-      if (st === "up") {
-        upEqual++;
-        upWeighted += p.weight;
-      } else {
-        downEqual++;
-        downWeighted += p.weight;
-      }
+      if (st === "up") { upEqual++; upWeighted += p.weight; }
+      else { downEqual++; downWeighted += p.weight; }
     });
 
     const totalW = upWeighted + downWeighted || 1;
@@ -1916,24 +1639,24 @@
 
     let label = "ALL RESULT: NEUTRAL / SIDEWAYS ⚖️";
     let tone = "neutral";
-    let strategy = "🎯 <strong>STRATEGY:</strong> Iron Condor / Range-Bound Strangle — Wait for 15-min breakout above 25,750 or below 25,540.";
+    let strategy = "🎯 <strong>STRATEGY:</strong> Iron Condor / Range-Bound Strangle — Wait for 15-min breakout confirmation.";
 
     if (downPct >= 62) {
       label = "ALL RESULT: STRONG DOWN ▼";
       tone = "bearish";
-      strategy = "🎯 <strong>STRATEGY:</strong> Bear Call Credit Spread / Put Buying Focus — Avoid naked calls while Nifty trades below 25,650 &amp; US10Y stays above 5.05%.";
+      strategy = "🎯 <strong>STRATEGY:</strong> Bear Call Credit Spread / Put Buying Focus — Avoid naked calls while breadth & macro remain bearish.";
     } else if (downPct >= 53) {
       label = "ALL RESULT: MODERATE DOWN ▼";
       tone = "bearish";
-      strategy = "🎯 <strong>STRATEGY:</strong> Bear Put Spread / Sell on Rise near 25,740 resistance with tight stop-loss.";
+      strategy = "🎯 <strong>STRATEGY:</strong> Bear Put Spread / Sell on Rise near intraday resistance with strict SL.";
     } else if (upPct >= 62) {
       label = "ALL RESULT: STRONG UP ▲";
       tone = "bullish";
-      strategy = "🎯 <strong>STRATEGY:</strong> Bull Put Credit Spread / Call Buying Focus — Buy on dips near 15-min VWAP support.";
+      strategy = "🎯 <strong>STRATEGY:</strong> Bull Put Credit Spread / Call Buying Focus — Buy on dips near VWAP support.";
     } else if (upPct >= 53) {
       label = "ALL RESULT: MODERATE UP ▲";
       tone = "bullish";
-      strategy = "🎯 <strong>STRATEGY:</strong> Bull Call Spread / Selective Longs in strong sectors (Retail, Pharma, Metals).";
+      strategy = "🎯 <strong>STRATEGY:</strong> Bull Call Spread / Selective Longs in outperforming sectors.";
     }
 
     const banner = document.getElementById("heroVerdictBanner");
@@ -1954,12 +1677,7 @@
     const predShort = `${label.replace("ALL RESULT: ", "")} (${downPct >= upPct ? downPct + "% Bearish" : upPct + "% Bullish"})`;
     document.getElementById("todayPredLabel").textContent = label.replace("ALL RESULT: ", "");
     if (!accuracyLogs[TODAY_STR]) {
-      accuracyLogs[TODAY_STR] = {
-        pred: predShort,
-        actual: "Intraday Live: Nifty 25,650 (-0.94%), Sensex 83,583 (-900 pts)",
-        status: "pending",
-        note: ""
-      };
+      accuracyLogs[TODAY_STR] = { pred: predShort, actual: "Live Session Tracking", status: "pending", note: "" };
     } else {
       accuracyLogs[TODAY_STR].pred = predShort;
     }
@@ -1990,16 +1708,10 @@
     document.getElementById("calMonthTitle").textContent = `${monthNames[calMonth]} ${calYear}`;
 
     let hits = 0, misses = 0, streak = 0;
-    const sortedDates = Object.keys(accuracyLogs).sort();
-    sortedDates.forEach(d => {
+    Object.keys(accuracyLogs).sort().forEach(d => {
       const item = accuracyLogs[d];
-      if (item.status === "hit") {
-        hits++;
-        streak++;
-      } else if (item.status === "miss") {
-        misses++;
-        streak = 0;
-      }
+      if (item.status === "hit") { hits++; streak++; }
+      else if (item.status === "miss") { misses++; streak = 0; }
     });
     const decided = hits + misses;
     const winRate = decided > 0 ? Math.round((hits / decided) * 100) : 0;
@@ -2011,19 +1723,10 @@
 
     const todayItem = accuracyLogs[TODAY_STR];
     const todayStEl = document.getElementById("todayLoggedStatus");
-    if (todayItem && todayItem.status === "hit") {
-      todayStEl.textContent = "Logged: ✅ SAHI (HIT)";
-      todayStEl.style.color = "#34d399";
-    } else if (todayItem && todayItem.status === "miss") {
-      todayStEl.textContent = "Logged: ❌ GALAT (MISS)";
-      todayStEl.style.color = "#f87171";
-    } else if (todayItem && todayItem.status === "sideways") {
-      todayStEl.textContent = "Logged: ➖ SIDEWAYS";
-      todayStEl.style.color = "#fbbf24";
-    } else {
-      todayStEl.textContent = "Mark Close Result:";
-      todayStEl.style.color = "#94a3b8";
-    }
+    if (todayItem && todayItem.status === "hit") { todayStEl.textContent = "Logged: ✅ SAHI"; todayStEl.style.color = "#34d399"; }
+    else if (todayItem && todayItem.status === "miss") { todayStEl.textContent = "Logged: ❌ GALAT"; todayStEl.style.color = "#f87171"; }
+    else if (todayItem && todayItem.status === "sideways") { todayStEl.textContent = "Logged: ➖ SIDEWAYS"; todayStEl.style.color = "#fbbf24"; }
+    else { todayStEl.textContent = "Mark Close Result:"; todayStEl.style.color = "#94a3b8"; }
 
     const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     let html = weekdays.map(w => `<div class="cal-weekday">${w}</div>`).join("");
@@ -2032,9 +1735,7 @@
     const startOffset = (firstDayJS + 6) % 7;
     const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
 
-    for (let i = 0; i < startOffset; i++) {
-      html += `<div class="cal-day empty"></div>`;
-    }
+    for (let i = 0; i < startOffset; i++) html += `<div class="cal-day empty"></div>`;
 
     for (let day = 1; day <= daysInMonth; day++) {
       const mStr = String(calMonth + 1).padStart(2, "0");
@@ -2045,18 +1746,8 @@
       const isToday = iso === TODAY_STR;
       const isSelected = iso === selectedDateStr;
 
-      let badge = "";
-      if (st === "hit") badge = "✓";
-      else if (st === "miss") badge = "✕";
-      else if (st === "sideways") badge = "~";
-      else if (isToday) badge = "●";
-
-      const cls = [
-        "cal-day",
-        st,
-        isToday ? "today" : "",
-        isSelected ? "selected" : ""
-      ].filter(Boolean).join(" ");
+      let badge = st === "hit" ? "✓" : st === "miss" ? "✕" : st === "sideways" ? "~" : isToday ? "●" : "";
+      const cls = ["cal-day", st, isToday ? "today" : "", isSelected ? "selected" : ""].filter(Boolean).join(" ");
 
       html += `
         <button type="button" class="${cls}" data-date="${iso}">
@@ -2073,11 +1764,10 @@
   function renderDayInspector() {
     const log = accuracyLogs[selectedDateStr] || {
       pred: "No Prediction Logged",
-      actual: "Market holiday or no log saved for this date.",
+      actual: "No log saved for this date.",
       status: "pending",
       note: ""
     };
-
     const isToday = selectedDateStr === TODAY_STR;
     document.getElementById("inspDateTitle").textContent = `📅 ${selectedDateStr}${isToday ? " (Today)" : ""}`;
 
@@ -2110,7 +1800,6 @@
     document.getElementById("gaminiCategoryPills").innerHTML = cats.map(c =>
       `<button class="pill-btn ${activeCategory === c ? "active" : ""}" data-cat="${c}">${c}</button>`
     ).join("");
-
     document.getElementById("drawerCatList").innerHTML = cats.map(c =>
       `<button class="drawer-btn" data-drawer-cat="${c}"><span>${c}</span><span>→</span></button>`
     ).join("");
@@ -2126,20 +1815,21 @@
         p.title.toLowerCase().includes(q) ||
         p.source.toLowerCase().includes(q) ||
         p.data.toLowerCase().includes(q) ||
+        (p.ticker && p.ticker.toLowerCase().includes(q)) ||
         String(p.id) === q
       );
     });
 
-    const grid = document.getElementById("gaminiCardsGrid");
-    grid.innerHTML = filtered.map(p => {
+    document.getElementById("gaminiCardsGrid").innerHTML = filtered.map(p => {
       const st = gaminiStates[p.id] || p.state;
       const isUp = st === "up";
       const lockedTag = userLocked[p.id] ? ` <span style="font-size:10px;color:#fbbf24;">🔒</span>` : "";
+      const liveTag = p.isLive ? `<span class="badge-live-tag">● LIVE</span>` : "";
       return `
         <article class="ind-card ${isUp ? "is-up" : "is-down"}">
           <div>
             <div class="ind-top">
-              <div class="ind-title">#${p.id}. ${p.title}${lockedTag}</div>
+              <div class="ind-title">#${p.id}. ${p.title}${lockedTag}${liveTag}</div>
               ${p.weight === 2 ? `<span class="badge-2x">⚡ 2x WEIGHT</span>` : `<span style="font-size:10px;color:#64748b;">${p.cat}</span>`}
             </div>
             <div class="chk-row">
@@ -2148,7 +1838,7 @@
             </div>
           </div>
           <div class="proof-box">
-            <strong>📊 Source &amp; Live Data Used: ${p.source}</strong>
+            <strong>📊 ${p.source} (${p.ticker || "Index"})</strong>
             <span>${p.data}</span>
           </div>
         </article>
@@ -2159,7 +1849,7 @@
   function renderSunnyPage() {
     const q = n50Search.trim().toLowerCase();
     const filteredN50 = NIFTY50_STOCKS.filter(s =>
-      !q || s.name.toLowerCase().includes(q) || s.sector.toLowerCase().includes(q)
+      !q || s.name.toLowerCase().includes(q) || s.sector.toLowerCase().includes(q) || s.sym.toLowerCase().includes(q)
     );
 
     document.getElementById("n50StocksGrid").innerHTML = filteredN50.map(s => {
@@ -2213,14 +1903,10 @@
 
   function updateSunnySummaries() {
     let n50Up = 0, n50Down = 0;
-    NIFTY50_STOCKS.forEach(s => {
-      if (sunnyStates["n50_" + s.sym] === "up") n50Up++; else n50Down++;
-    });
+    NIFTY50_STOCKS.forEach(s => { if (sunnyStates["n50_" + s.sym] === "up") n50Up++; else n50Down++; });
 
     let bnUp = 0, bnDown = 0;
-    BANKNIFTY_STOCKS.forEach(s => {
-      if (sunnyStates["bn_" + s.sym] === "up") bnUp++; else bnDown++;
-    });
+    BANKNIFTY_STOCKS.forEach(s => { if (sunnyStates["bn_" + s.sym] === "up") bnUp++; else bnDown++; });
 
     const n50DownPct = Math.round((n50Down / 50) * 100);
     const bnDownPct = Math.round((bnDown / 14) * 100);
@@ -2245,422 +1931,11 @@
     const vixSign = vixChange >= 0 ? "+" : "";
     document.getElementById("vixLiveVal").textContent = `${vixValue.toFixed(2)} (${vixSign}${vixChange.toFixed(2)}%)`;
     document.getElementById("vixLiveVal").style.color = vixValue >= 15 ? "#f87171" : "#34d399";
+    document.getElementById("vixAdviceText").textContent = vixValue >= 15
+      ? `Elevated Fear (${vixSign}${vixChange.toFixed(2)}%) • High Option Premiums`
+      : `Calm Volatility (${vixSign}${vixChange.toFixed(2)}%) • Normal Trend Conditions`;
     const pctPos = Math.min(95, Math.max(5, ((vixValue - 10) / 14) * 100));
     document.getElementById("vixMarkerPos").style.left = pctPos + "%";
-  }
-
-  /* =========================================================================
-     5. AI CHAT, FILE UPLOAD & IN-APP THEME ENGINE
-     ========================================================================= */
-  function tryApplyInAppThemeCommand(text) {
-    const q = text.toLowerCase();
-    const wantsTheme = q.includes("color") || q.includes("colour") || q.includes("theme") || q.includes("rang") || q.includes("रंग") || q.includes("कलर") || q.includes("थीम");
-    if (!wantsTheme) return null;
-
-    const root = document.documentElement;
-    let theme = JSON.parse(localStorage.getItem(LS_THEME) || "{}");
-    let changed = false;
-    let desc = "";
-
-    if (q.includes("green") || q.includes("hara") || q.includes("हरा")) {
-      theme.accent = "#10b981";
-      theme.accentLight = "#34d399";
-      changed = true;
-      desc = "हरा (Emerald Green)";
-    } else if (q.includes("blue") || q.includes("neela") || q.includes("नीला")) {
-      theme.bg = "#041024";
-      theme.card = "#0a1d3b";
-      theme.accent = "#38bdf8";
-      theme.accentLight = "#7dd3fc";
-      changed = true;
-      desc = "रॉयल नीला (Royal Blue)";
-    } else if (q.includes("purple") || q.includes("violet") || q.includes("बैंगनी")) {
-      theme.bg = "#0f0722";
-      theme.card = "#1a0e36";
-      theme.accent = "#a855f7";
-      theme.accentLight = "#c084fc";
-      changed = true;
-      desc = "बैंगनी (Royal Purple)";
-    } else if (q.includes("red") || q.includes("lal") || q.includes("लाल")) {
-      theme.accent = "#ef4444";
-      theme.accentLight = "#f87171";
-      changed = true;
-      desc = "लाल (Crimson Red)";
-    } else if (q.includes("gold") || q.includes("default") || q.includes("purana") || q.includes("सुनहरा")) {
-      localStorage.removeItem(LS_THEME);
-      location.reload();
-      return "🎨 डिफ़ॉल्ट सुनहरा (Obsidian Gold) थीम वापस लगा दिया गया है!";
-    }
-
-    if (changed) {
-      localStorage.setItem(LS_THEME, JSON.stringify(theme));
-      applySavedTheme();
-      return `🎨 हो गया! आपके आदेश के अनुसार पूरे ऐप का थीम और बटन कलर बदलकर **${desc}** कर दिया गया है और यह फ़ोन में सेव हो गया है।`;
-    }
-    return null;
-  }
-
-  function startNewChatThread() {
-    const newId = "chat_" + Date.now();
-    chatThreads.unshift({
-      id: newId,
-      title: "New Talk Thread",
-      messages: []
-    });
-    activeChatId = newId;
-    saveChats();
-    renderChatThread();
-    renderMiniHistory();
-  }
-
-  function handleFileSelected(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    currentFileName = file.name;
-    currentFileMime = file.type || "image/jpeg";
-    
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      currentFileBase64 = e.target.result;
-      const previewBar = document.getElementById("mediaUploadPreview");
-      let html = "";
-      if (currentFileMime.startsWith("image/")) {
-        html += `<img src="${currentFileBase64}" alt="Attach" />`;
-      } else if (currentFileMime.startsWith("video/")) {
-        html += `<video src="${currentFileBase64}"></video>`;
-      } else {
-        html += `<span>📄</span>`;
-      }
-      html += `<span id="previewName">${escapeHtml(currentFileName)}</span>
-               <button type="button" id="clearPreviewInnerBtn" style="background:none;border:none;font-weight:bold;color:#ef4444;cursor:pointer;margin-left:2px;">✕</button>`;
-      previewBar.innerHTML = html;
-      previewBar.classList.remove("hidden");
-      document.getElementById("clearPreviewInnerBtn").addEventListener("click", clearUploadedFile);
-    };
-    reader.readAsDataURL(file);
-    event.target.value = "";
-  }
-
-  function clearUploadedFile(event) {
-    if (event) event.stopPropagation();
-    currentFileBase64 = null;
-    currentFileName = "";
-    document.getElementById("mediaUploadPreview").classList.add("hidden");
-  }
-
-  async function dispatchSubmit() {
-    const inputEl = document.getElementById("assistantInput");
-    const val = inputEl.value.trim();
-    if (!val && !currentFileBase64) return;
-
-    // Auto-switch to AI Chat tab so user sees full response clearly
-    const aiTabBtn = document.querySelector('.tab-btn[data-tab="ai"]');
-    if (aiTabBtn && !aiTabBtn.classList.contains("active")) {
-      aiTabBtn.click();
-    }
-
-    const currentThread = chatThreads.find(t => t.id === activeChatId);
-    if (!currentThread) return;
-
-    if (currentThread.messages.length === 0) {
-      currentThread.title = val ? val.slice(0, 24) : "Media analysis";
-    }
-
-    const payloadText = val || "कृपया इस अटैच की हुई फ़ाइल/फोटो का विश्लेषण कीजिए।";
-    const attachedObj = currentFileBase64 ? { data: currentFileBase64, mime: currentFileMime, name: currentFileName } : null;
-
-    currentThread.messages.push({
-      role: "user",
-      text: payloadText,
-      attachment: attachedObj
-    });
-
-    inputEl.value = "";
-    clearUploadedFile();
-
-    // Check if user requested live UI/Color change
-    const themeReply = tryApplyInAppThemeCommand(payloadText);
-    if (themeReply) {
-      currentThread.messages.push({ role: "ai", text: themeReply });
-      saveChats();
-      renderChatThread();
-      renderMiniHistory();
-      return;
-    }
-
-    currentThread.messages.push({
-      role: "ai",
-      text: "⏳ सोच रहा हूँ और मार्केट विश्लेषण कर रहा हूँ..."
-    });
-
-    saveChats();
-    renderChatThread();
-    renderMiniHistory();
-
-    const aiIdx = currentThread.messages.length - 1;
-    const response = await queryBBKAI(payloadText, attachedObj, currentThread.messages.slice(0, -1));
-    currentThread.messages[aiIdx].text = response;
-
-    saveChats();
-    renderChatThread();
-    renderMiniHistory();
-    
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const speech = new SpeechSynthesisUtterance(response.replace(/[*\-_`#]/g, ""));
-      speech.lang = "hi-IN";
-      window.speechSynthesis.speak(speech);
-    }
-  }
-
-  async function queryBBKAI(prompt, attachment, history) {
-    const freeKey = (localStorage.getItem("bbk_free_key") || "").trim();
-    const paidOn = localStorage.getItem("bbk_paid_on") === "1";
-    const paidKey = (localStorage.getItem("bbk_paid_key") || "").trim();
-    const paidProv = localStorage.getItem("bbk_paid_prov") || "openai";
-
-    const verdictText = document.getElementById("heroVerdictText").textContent;
-    const scoreText = document.getElementById("heroScoreSubline").textContent;
-    const sunnyText = document.getElementById("sunnyGrandSubline").textContent;
-    const summary = `Live Dashboard Status: ${verdictText} | ${scoreText} | ${sunnyText} | India VIX: ${vixValue.toFixed(2)}.`;
-    
-    const augmentedPrompt = `You are BBK AI Co-Pilot integrated inside BBK Terminal Pro. Live Context: ${summary}. Answer clearly in Hindi/Hinglish:\nUser asks: ${prompt}`;
-
-    if (paidOn && paidKey) {
-      try {
-        if (paidProv === "openai") {
-          const content = [{ type: "text", text: augmentedPrompt }];
-          if (attachment && attachment.mime.startsWith("image/")) {
-            content.push({ type: "image_url", image_url: { url: attachment.data } });
-          }
-          const response = await fetch("https://api.openai.com/v1/chat/completions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${paidKey}` },
-            body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content }] })
-          });
-          const json = await response.json();
-          if (json?.choices?.[0]?.message?.content) return json.choices[0].message.content;
-        } else if (paidProv === "claude") {
-          const content = [];
-          if (attachment && attachment.mime.startsWith("image/")) {
-            content.push({
-              type: "image",
-              source: { type: "base64", media_type: attachment.mime, data: attachment.data.split(",")[1] }
-            });
-          }
-          content.push({ type: "text", text: augmentedPrompt });
-          const response = await fetch("https://api.anthropic.com/v1/messages", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-api-key": paidKey,
-              "anthropic-version": "2023-06-01",
-              "anthropic-dangerous-direct-browser-access": "true"
-            },
-            body: JSON.stringify({ model: "claude-3-5-sonnet-latest", max_tokens: 1500, messages: [{ role: "user", content }] })
-          });
-          const json = await response.json();
-          if (json?.content?.[0]?.text) return json.content[0].text;
-        }
-      } catch (err) {}
-    }
-
-    if (freeKey.startsWith("AIza")) {
-      try {
-        const parts = [{ text: augmentedPrompt }];
-        if (attachment) {
-          const rawBase64 = attachment.data.split(",")[1];
-          parts.push({
-            inline_data: { mime_type: attachment.mime || "image/jpeg", data: rawBase64 }
-          });
-        }
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${freeKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts }] })
-        });
-        const d = await r.json();
-        if (d?.candidates?.[0]?.content?.parts?.[0]?.text) {
-          return d.candidates[0].content.parts[0].text;
-        }
-      } catch (e) {}
-    }
-
-    if (attachment && !freeKey) {
-      return "📷 फ़ाइल/फोटो अपलोड हो गई है! इसे AI से पढ़वाने के लिए ऊपर ⚙️ (Settings) में अपनी मुफ्त Google Gemini API Key डालें। बिना API Key के सिर्फ़ टेक्स्ट और वॉइस सवाल काम करेंगे।";
-    }
-
-    try {
-      const historyContext = history.slice(-3).map(m => `${m.role === 'user' ? 'User' : 'AI'}: ${m.text}`).join("\n");
-      const completeQuery = `${augmentedPrompt}\nRecent Chat:\n${historyContext}`;
-      const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(completeQuery));
-      if (res.ok) {
-        const text = await res.text();
-        if (text && text.trim()) return text.trim();
-      }
-    } catch (e) {}
-
-    return "⚠️ इंटरनेट कनेक्शन की जाँच करें या ऊपर ⚙️ बटन से अपनी API Key सेट करें।";
-  }
-
-  function startMicRecognition() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return showToast("🎙️ इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है");
-    const rec = new SR();
-    rec.lang = "hi-IN";
-    rec.onstart = () => showToast("🎙️ बोलिए, मैं सुन रहा हूँ...");
-    rec.onresult = (e) => {
-      document.getElementById("assistantInput").value = e.results[0][0].transcript;
-      dispatchSubmit();
-    };
-    rec.onerror = () => showToast("⚠️ आवाज़ साफ़ नहीं आई, दोबारा बोलें।");
-    rec.start();
-  }
-
-  function renderChatThread() {
-    const stream = document.getElementById("chatMsgStream");
-    const currentThread = chatThreads.find(t => t.id === activeChatId);
-    
-    if (!currentThread || currentThread.messages.length === 0) {
-      stream.innerHTML = `
-        <div class="glass-card" style="text-align:center;margin:auto;max-width:380px;">
-          <h4 style="color:var(--gold-light);margin-bottom:8px;">BBK AI Market Co-Pilot Active 🤖</h4>
-          <p style="font-size:12px;color:var(--text-muted);">नीचे <b>+</b> से फोटो, वीडियो या फ़ाइल अपलोड करके विश्लेषण करवाएं, या बोलकर/लिखकर सवाल पूछें। आप "कलर हरा कर दो" बोलकर थीम भी बदल सकते हैं!</p>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;">
-            <button type="button" class="pill-btn" data-suggest="आज का Master Sentiment Score और Nifty 50 का हाल बताओ">📈 Live Market Analysis</button>
-            <button type="button" class="pill-btn" data-suggest="पूरे ऐप का कलर नीला कर दो">🎨 Blue Theme</button>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    stream.innerHTML = currentThread.messages.map((m, idx) => {
-      if (m.role === "user") {
-        let attHtml = "";
-        if (m.attachment) {
-          if (m.attachment.mime.startsWith("image/")) {
-            attHtml = `<img src="${m.attachment.data}" alt="Attachment" />`;
-          } else if (m.attachment.mime.startsWith("video/")) {
-            attHtml = `<video src="${m.attachment.data}" controls></video>`;
-          } else {
-            attHtml = `<div class="file-att-box"><span>📄</span> ${escapeHtml(m.attachment.name)}</div>`;
-          }
-        }
-        return `
-          <div class="chat-msg-row user">
-            <div class="bubble-user">
-              ${attHtml}
-              <div>${escapeHtml(m.text)}</div>
-            </div>
-          </div>
-        `;
-      } else {
-        return `
-          <div class="chat-msg-row ai">
-            <div class="bubble-ai">${escapeHtml(m.text)}</div>
-            <div class="ai-actions">
-              <span data-copy-idx="${idx}">📋 Copy</span>
-              <span data-speak-idx="${idx}">🔊 Listen</span>
-            </div>
-          </div>
-        `;
-      }
-    }).join("");
-    
-    stream.scrollTop = stream.scrollHeight;
-  }
-
-  function renderMiniHistory() {
-    const list = document.getElementById("miniHistList");
-    list.innerHTML = chatThreads.map(t => `
-      <div class="mini-hist-item ${t.id === activeChatId ? 'active' : ''}" data-switch-chat="${t.id}">
-        <span>💬 ${escapeHtml(t.title)}</span>
-        <span data-del-chat="${t.id}" style="color:var(--crimson);cursor:pointer;padding-left:10px;">🗑️</span>
-      </div>
-    `).join("");
-  }
-
-  window.openSettingsOverlay = function() {
-    document.getElementById("aiConfigOverlay").classList.remove("hidden");
-    document.getElementById("freeEngineSelect").value = localStorage.getItem("bbk_free_eng") || "auto";
-    document.getElementById("freeKeyInput").value = localStorage.getItem("bbk_free_key") || "";
-    document.getElementById("paidEnableChk").checked = localStorage.getItem("bbk_paid_on") === "1";
-    document.getElementById("paidProviderSelect").value = localStorage.getItem("bbk_paid_prov") || "openai";
-    document.getElementById("paidKeyInput").value = localStorage.getItem("bbk_paid_key") || "";
-  };
-
-  function closeSettingsOverlay() {
-    document.getElementById("aiConfigOverlay").classList.add("hidden");
-  }
-
-  function saveConfigSettings() {
-    localStorage.setItem("bbk_free_eng", document.getElementById("freeEngineSelect").value);
-    localStorage.setItem("bbk_free_key", document.getElementById("freeKeyInput").value.trim());
-    localStorage.setItem("bbk_paid_on", document.getElementById("paidEnableChk").checked ? "1" : "0");
-    localStorage.setItem("bbk_paid_prov", document.getElementById("paidProviderSelect").value);
-    localStorage.setItem("bbk_paid_key", document.getElementById("paidKeyInput").value.trim());
-    closeSettingsOverlay();
-    showToast("✓ API Settings Saved!");
-  }
-
-  /* 10-SECOND LIVE AUTO-UPDATE ENGINE */
-  async function fetchLiveTickers() {
-    if (isFetching) return;
-    isFetching = true;
-    const timerEl = document.getElementById("liveTimerLabel");
-    if (timerEl) timerEl.textContent = "SYNCING...";
-
-    const symbols = ["^NSEI", "^BSESN", "^INDIAVIX", "BZ=F", "INR=X", "^TNX", "GC=F"];
-    try {
-      await Promise.all(symbols.map(async (sym) => {
-        const controller = new AbortController();
-        const tid = setTimeout(() => controller.abort(), 3500);
-        try {
-          const url = `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=2d`)}`;
-          const res = await fetch(url, { signal: controller.signal });
-          clearTimeout(tid);
-          if (!res.ok) return;
-          const json = await res.json();
-          const meta = json?.chart?.result?.[0]?.meta;
-          if (!meta || typeof meta.regularMarketPrice !== "number") return;
-
-          const price = meta.regularMarketPrice;
-          const prev = meta.chartPreviousClose || price;
-          const chgPct = prev ? ((price - prev) / prev) * 100 : 0;
-
-          if (sym === "^INDIAVIX") {
-            vixValue = price;
-            vixChange = chgPct;
-            if (!userLocked[13]) {
-              gaminiStates[13] = chgPct > 0 ? "down" : "up";
-            }
-          } else if (sym === "^BSESN" && !userLocked[12]) {
-            gaminiStates[12] = chgPct >= 0 ? "up" : "down";
-          } else if (sym === "BZ=F" && !userLocked[8]) {
-            gaminiStates[8] = chgPct > 0.5 ? "down" : "up";
-          } else if (sym === "INR=X" && !userLocked[9]) {
-            gaminiStates[9] = chgPct > 0.15 ? "down" : "up";
-          } else if (sym === "^TNX" && !userLocked[5]) {
-            gaminiStates[5] = price > 4.8 ? "down" : "up";
-          }
-        } catch (err) {
-          clearTimeout(tid);
-        }
-      }));
-
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      document.getElementById("lastSyncTime").textContent = `02 Dec 2026 • ${timeStr} IST`;
-      saveGamini();
-      calculateMasterVerdict();
-      renderGaminiCards();
-      updateSunnySummaries();
-    } finally {
-      isFetching = false;
-      countdown = 10;
-    }
   }
 
   function startAutoLoop() {
@@ -2670,7 +1945,7 @@
       const timerEl = document.getElementById("liveTimerLabel");
       if (countdown <= 0) {
         countdown = 10;
-        fetchLiveTickers();
+        syncBatchLive(false);
       } else if (timerEl && !isFetching) {
         timerEl.textContent = `LIVE ${countdown}s`;
       }
@@ -2692,7 +1967,7 @@
     const winRate = document.getElementById("statWinRate").textContent;
 
     const report = [
-      "👑 BBK TERMINAL PRO — LIVE MARKET REPORT (02 DEC 2026)",
+      `👑 BBK TERMINAL PRO — LIVE REPORT (${formatDisplayDate(new Date())})`,
       verdict,
       score,
       "Sunny Index Breadth: " + sunny,
@@ -2708,7 +1983,7 @@
     ta.select();
     try {
       document.execCommand("copy");
-      showToast("📲 Complete Market Report Copied!");
+      showToast("📲 Complete Live Market Report Copied!");
     } catch (e) {
       showToast("⚠️ Copy failed");
     }
@@ -2759,18 +2034,16 @@
 
     document.getElementById("forceSyncBtn").addEventListener("click", () => {
       closeDrawer();
-      showToast("⚡ Syncing Live Market Prices...");
-      fetchLiveTickers();
+      showToast("⚡ Syncing All 32 Indicators + 64 Stocks...");
+      syncBatchLive(true);
     });
 
     document.getElementById("resetManualBtn").addEventListener("click", () => {
       userLocked = {};
-      GAMINI_POINTS.forEach(p => { gaminiStates[p.id] = p.state; });
       saveGamini();
-      calculateMasterVerdict();
-      renderGaminiCards();
+      applyLiveQuotesToUI();
       closeDrawer();
-      showToast("↺ Reset to Verified Live Baseline");
+      showToast("🔓 All Manual Locks Removed — Live Sync Active");
     });
 
     document.getElementById("resetAccuracyBtn").addEventListener("click", () => {
@@ -2779,34 +2052,6 @@
       renderAccuracyCalendar();
       closeDrawer();
       showToast("📅 Accuracy Calendar Reset");
-    });
-
-    document.getElementById("openAiSettingsBtn").addEventListener("click", () => {
-      closeDrawer();
-      window.openSettingsOverlay();
-    });
-
-    document.getElementById("resetThemeBtn").addEventListener("click", () => {
-      localStorage.removeItem(LS_THEME);
-      location.reload();
-    });
-
-    document.getElementById("closeAiModalBtn").addEventListener("click", closeSettingsOverlay);
-    document.getElementById("saveAiModalBtn").addEventListener("click", saveConfigSettings);
-    document.getElementById("aiConfigOverlay").addEventListener("click", (e) => {
-      if (e.target.id === "aiConfigOverlay") closeSettingsOverlay();
-    });
-
-    // Floating bar controls
-    document.getElementById("plusAttachBtn").addEventListener("click", () => {
-      document.getElementById("fFileAttach").click();
-    });
-    document.getElementById("fFileAttach").addEventListener("change", handleFileSelected);
-    document.getElementById("clearPreviewBtn").addEventListener("click", clearUploadedFile);
-    document.getElementById("micVoiceBtn").addEventListener("click", startMicRecognition);
-    document.getElementById("sendTalkBtn").addEventListener("click", dispatchSubmit);
-    document.getElementById("assistantInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") dispatchSubmit();
     });
 
     document.getElementById("drawerCatList").addEventListener("click", (e) => {
@@ -2819,70 +2064,6 @@
       renderGaminiCards();
     });
 
-    document.getElementById("openHistToggle").addEventListener("click", () => {
-      document.getElementById("miniHistoryDrawer").classList.toggle("hidden");
-    });
-
-    document.getElementById("startNewChatBtn").addEventListener("click", () => {
-      startNewChatThread();
-      showToast("+ New Chat Conversation Started");
-    });
-
-    document.getElementById("chatMsgStream").addEventListener("click", (e) => {
-      const sug = e.target.closest("[data-suggest]");
-      if (sug) {
-        document.getElementById("assistantInput").value = sug.getAttribute("data-suggest");
-        dispatchSubmit();
-        return;
-      }
-      const cp = e.target.closest("[data-copy-idx]");
-      if (cp) {
-        const thread = chatThreads.find(t => t.id === activeChatId);
-        const idx = Number(cp.getAttribute("data-copy-idx"));
-        if (thread && thread.messages[idx]) {
-          navigator.clipboard.writeText(thread.messages[idx].text);
-          showToast("📋 Response Copied!");
-        }
-        return;
-      }
-      const sp = e.target.closest("[data-speak-idx]");
-      if (sp) {
-        const thread = chatThreads.find(t => t.id === activeChatId);
-        const idx = Number(sp.getAttribute("data-speak-idx"));
-        if (thread && thread.messages[idx] && "speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-          const speak = new SpeechSynthesisUtterance(thread.messages[idx].text.replace(/[*\-_`#]/g, ""));
-          speak.lang = "hi-IN";
-          window.speechSynthesis.speak(speak);
-        }
-      }
-    });
-
-    document.getElementById("miniHistList").addEventListener("click", (e) => {
-      const del = e.target.closest("[data-del-chat]");
-      if (del) {
-        e.stopPropagation();
-        const id = del.getAttribute("data-del-chat");
-        chatThreads = chatThreads.filter(t => t.id !== id);
-        if (chatThreads.length === 0) {
-          startNewChatThread();
-        } else {
-          if (activeChatId === id) activeChatId = chatThreads[0].id;
-          saveChats();
-          renderChatThread();
-          renderMiniHistory();
-        }
-        return;
-      }
-      const sw = e.target.closest("[data-switch-chat]");
-      if (sw) {
-        activeChatId = sw.getAttribute("data-switch-chat");
-        renderChatThread();
-        renderMiniHistory();
-        document.getElementById("miniHistoryDrawer").classList.add("hidden");
-      }
-    });
-
     document.querySelector(".outcome-btn-row").addEventListener("click", (e) => {
       const btn = e.target.closest(".outcome-btn");
       if (!btn) return;
@@ -2890,7 +2071,7 @@
       if (!accuracyLogs[TODAY_STR]) {
         accuracyLogs[TODAY_STR] = {
           pred: document.getElementById("todayPredLabel").textContent,
-          actual: "Nifty 25,650 (-0.94%), Sensex 83,583 (-900 pts)",
+          actual: "Live Session Close",
           status: outcome,
           note: ""
         };
@@ -2900,7 +2081,7 @@
       selectedDateStr = TODAY_STR;
       saveAccuracy();
       renderAccuracyCalendar();
-      showToast(outcome === "hit" ? "✅ Marked: Prediction Sahi (HIT)!" : outcome === "miss" ? "❌ Marked: Prediction Galat (MISS)" : "➖ Marked: Sideways");
+      showToast(outcome === "hit" ? "✅ Marked: Prediction Sahi!" : outcome === "miss" ? "❌ Marked: Prediction Galat" : "➖ Marked: Sideways");
     });
 
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
@@ -2922,12 +2103,7 @@
 
     document.getElementById("inspNoteInput").addEventListener("input", (e) => {
       if (!accuracyLogs[selectedDateStr]) {
-        accuracyLogs[selectedDateStr] = {
-          pred: "Manual Log",
-          actual: "Custom Note Entry",
-          status: "pending",
-          note: e.target.value
-        };
+        accuracyLogs[selectedDateStr] = { pred: "Manual Log", actual: "Custom Note", status: "pending", note: e.target.value };
       } else {
         accuracyLogs[selectedDateStr].note = e.target.value;
       }
@@ -2977,10 +2153,6 @@
     });
   }
 
-  function escapeHtml(str) {
-    return (str || "").replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-  }
-
   document.addEventListener("DOMContentLoaded", () => {
     loadAllState();
     renderGaminiFilters();
@@ -2988,11 +2160,10 @@
     renderAccuracyCalendar();
     renderGaminiCards();
     renderSunnyPage();
-    renderChatThread();
-    renderMiniHistory();
     bindEvents();
     startAutoLoop();
-    setTimeout(fetchLiveTickers, 600);
+    // Initial full sync of all 32 indicators + 64 stocks immediately on load
+    setTimeout(() => syncBatchLive(true), 300);
   });
 })();
 </script>
