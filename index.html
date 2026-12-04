@@ -80,6 +80,38 @@ textarea{width:100%;min-height:130px;background:var(--panel2);border:1px solid v
 .toast.show{opacity:1}
 .note{font-size:12px;color:var(--mut);line-height:1.5}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{background:var(--panel);border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{color:#111;background:var(--amb);border-color:var(--amb)}
+#heat{position:relative;width:100%;background:#0a0f1a;border-radius:10px;overflow:hidden}
+.hm{position:absolute;box-sizing:border-box;border:1px solid #0a0f1a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;overflow:hidden;line-height:1.15;transition:background-color .6s}
+.hm:active{filter:brightness(1.25)}
+.hm b{font-weight:700}
+.hm .hp{opacity:.92;font-variant-numeric:tabular-nums}
+.hgl{position:absolute;font-size:10px;color:#cfd6e6;background:rgba(10,15,26,.85);padding:1px 5px;border-radius:0 0 5px 0;z-index:2;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 4px}
+.legend i{flex:1}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none}
+.sheetbg.open{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:90vh;overflow:auto;background:var(--panel);border-radius:18px 18px 0 0;border-top:1px solid var(--line);padding:16px 16px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s ease;max-width:760px;margin:0 auto}
+.sheet.open{transform:none}
+.shh{display:flex;align-items:flex-start;gap:10px}
+.shh h3{margin:0;font-size:18px}
+.shh .x{margin-left:auto;background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer;flex:none}
+.bigp{font-size:30px;font-weight:800;margin-top:8px}
+.chg{font-size:16px;font-weight:700}
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.sgrid div{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.sgrid span{display:block;font-size:11px;color:var(--mut)}
+.sgrid b{font-size:15px}
+.rng{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--dn),var(--amb),var(--up));position:relative;margin:8px 0 4px}
+.rng i{position:absolute;top:-4px;width:4px;height:16px;background:#fff;border-radius:2px}
+.why{margin:6px 0 12px;padding-left:18px;line-height:1.6;font-size:14px}
+.sh2{font-size:13px;color:var(--amb);font-weight:700;margin:14px 0 4px}
+.news a{display:block;color:var(--tx);text-decoration:none;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}
+.news small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.tile[data-sym],#gBody tr{cursor:pointer}
 </style>
 </head>
 <body>
@@ -161,13 +193,34 @@ textarea{width:100%;min-height:130px;background:var(--panel2);border:1px solid v
     <div class="card"><h2>Nifty 50 (सभी 50 स्टॉक्स) <span class="note" id="advDec"></span></h2><div class="grid" id="n50"></div></div>
     <div class="card"><h2>Bank Nifty (सभी 14 बैंक स्टॉक्स)</h2><div class="grid" id="bn"></div></div>
   </section>
+
+  <!-- HEATMAP -->
+  <section class="tab" id="tab-heat">
+    <div class="seg" id="heatSeg">
+      <button class="on" data-k="n50">Nifty 50</button>
+      <button data-k="bn">Bank Nifty</button>
+      <button data-k="gam">Gamini 32</button>
+    </div>
+    <div class="note" id="heatSum" style="margin-bottom:8px">डेटा का इंतज़ार…</div>
+    <div id="heat"></div>
+    <div class="legend"><i style="background:hsl(355,75%,42%)"></i><i style="background:hsl(355,60%,32%)"></i><i style="background:hsl(220,10%,38%)"></i><i style="background:hsl(150,50%,28%)"></i><i style="background:hsl(150,65%,38%)"></i></div>
+    <div class="barlab note"><span>−3% या ज़्यादा गिरावट</span><span>0</span><span>+3% या ज़्यादा तेज़ी</span></div>
+    <p class="note">बॉक्स का साइज़ ≈ इंडेक्स में वेटेज (अनुमानित)। Gamini 32 में 2x वेटेज वाले बॉक्स बड़े हैं। किसी भी बॉक्स पर टैप करें — पूरा डिटेल, चार्ट, ऊपर/नीचे जाने के कारण और ताज़ा ख़बरें दिखेंगी।</p>
+  </section>
 </main>
 
 <nav class="tabs">
   <button class="active" data-tab="home">🏠 Home</button>
-  <button data-tab="gamini">⚡ Gamini (32)</button>
-  <button data-tab="sunny">☀️ Sunny (N50)</button>
+  <button data-tab="heat">🔥 Heatmap</button>
+  <button data-tab="gamini">⚡ Gamini</button>
+  <button data-tab="sunny">☀️ Sunny</button>
 </nav>
+<div class="sheetbg" id="sheetbg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="shh"><div><h3 id="shTitle">–</h3><div class="note" id="shSym"></div></div><button class="x" id="shX" aria-label="Close">✕</button></div>
+  <div id="shHead"></div>
+  <div id="shBody"></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -271,7 +324,7 @@ async function pool(syms,limit,onEach){
 
 /* ---------- UI बनाना (एक बार) ---------- */
 const prevPrice={};
-function tileHTML(id,name){return `<div class="tile" id="${id}"><div class="n">${name}</div><div class="p num">–</div><div class="c num">–</div></div>`}
+function tileHTML(id,name,sym){return `<div class="tile" id="${id}"${sym?` data-sym="${sym}" data-name="${name.replace(/"/g,"")}"`:""}><div class="n">${name}</div><div class="p num">–</div><div class="c num">–</div></div>`}
 function paintTile(id,s){
   const el=document.getElementById(id);if(!el)return;const q=store[s];if(!q)return;
   const p=el.querySelector(".p"),c=el.querySelector(".c");
@@ -283,11 +336,11 @@ function paintTile(id,s){
 }
 // Pulse (2x)
 const HI=IND.map((r,i)=>[r,i]).filter(([r])=>r[2]===2);
-$("#pulse").innerHTML=HI.map(([r,i])=>tileHTML("pl"+i,r[0])).join("");
+$("#pulse").innerHTML=HI.map(([r,i])=>tileHTML("pl"+i,r[0],r[3])).join("");
 // Stocks
 const nsym=a=>a.map(x=>x[1]+".NS");
-$("#n50").innerHTML=N50.map((x,i)=>tileHTML("n"+i,x[0])).join("");
-$("#bn").innerHTML=BN.map((x,i)=>tileHTML("b"+i,x[0])).join("");
+$("#n50").innerHTML=N50.map((x,i)=>tileHTML("n"+i,x[0],x[1]+".NS")).join("");
+$("#bn").innerHTML=BN.map((x,i)=>tileHTML("b"+i,x[0],x[1]+".NS")).join("");
 // Gamini table
 const cats=[...new Set(IND.map(r=>r[1]))];
 $("#cat").insertAdjacentHTML("beforeend",cats.map(c=>`<option>${c}</option>`).join(""));
@@ -311,11 +364,13 @@ function paintGamini(){
     if(p.textContent!==np)p.textContent=np;
     if(c.textContent!==nc){c.textContent=nc;c.className="r num "+sgn(q.c)}});
   HI.forEach(([r,i])=>paintTile("pl"+i,r[3]));
+  paintHeat();
 }
 function paintStocks(){
   N50.forEach((x,i)=>paintTile("n"+i,x[1]+".NS"));
   BN.forEach((x,i)=>paintTile("b"+i,x[1]+".NS"));
   let a=0,d=0;N50.forEach(x=>{const q=store[x[1]+".NS"];if(q){q.c>0?a++:q.c<0&&d++}});
+  paintHeat();
   $("#advDec").textContent=(a+d)?`  ▲ ${a}  ▼ ${d}`:"";
   const v=store["^INDIAVIX"];
   if(v){$("#vixVal").textContent=fmt(v.p);
@@ -414,7 +469,7 @@ async function cycle(force){
   if(busy)return;busy=true;
   try{
     await refreshIndicators();
-    const sunnyOpen=$("#tab-sunny").classList.contains("active");
+    const sunnyOpen=$("#tab-sunny").classList.contains("active")||$("#tab-heat").classList.contains("active");
     if(sunnyOpen||force||!stocksAt)await refreshStocks(force);
   }finally{busy=false}
 }
@@ -424,12 +479,178 @@ function loop(){
     loop()},15000);
 }
 
+
+/* ---------- Heatmap + Detail sheet ---------- */
+const SECT={
+ "Financials":["HDFCBANK","ICICIBANK","SBIN","AXISBANK","KOTAKBANK","BAJFINANCE","BAJAJFINSV","INDUSINDBK","SHRIRAMFIN","SBILIFE","HDFCLIFE"],
+ "IT":["INFY","TCS","HCLTECH","TECHM","WIPRO"],
+ "Energy & Power":["RELIANCE","NTPC","POWERGRID","ONGC","COALINDIA","BPCL"],
+ "Auto":["M&M","MARUTI","TMPV","EICHERMOT","HEROMOTOCO"],
+ "FMCG":["ITC","HINDUNILVR","NESTLEIND","BRITANNIA","TATACONSUM"],
+ "Pharma & Health":["SUNPHARMA","CIPLA","DRREDDY","DIVISLAB","APOLLOHOSP"],
+ "Metals & Materials":["TATASTEEL","JSWSTEEL","HINDALCO","ULTRACEMCO","GRASIM","ASIANPAINT"],
+ "Infra & Defence":["LT","ADANIPORTS","ADANIENT","BEL"],
+ "Telecom & Retail":["BHARTIARTL","TITAN","TRENT"]};
+const W={HDFCBANK:13,ICICIBANK:9,RELIANCE:8.5,INFY:5,BHARTIARTL:4.5,LT:4,ITC:3.6,TCS:3.5,AXISBANK:3,SBIN:3,KOTAKBANK:2.7,"M&M":2.7,BAJFINANCE:2.2,HINDUNILVR:2.3,MARUTI:1.8,SUNPHARMA:1.7,NTPC:1.5,HCLTECH:1.5,TITAN:1.5,ULTRACEMCO:1.2,TATASTEEL:1.3,BEL:1.2,TRENT:1,POWERGRID:1.2,ASIANPAINT:.9,ADANIPORTS:1,BAJAJFINSV:1.1,TMPV:1,JSWSTEEL:1,ONGC:.9,COALINDIA:.8,ADANIENT:.8,HINDALCO:.8,TECHM:.8,WIPRO:.7,NESTLEIND:.7,GRASIM:.8,CIPLA:.6,SBILIFE:.7,SHRIRAMFIN:.7,HDFCLIFE:.6,DRREDDY:.6,EICHERMOT:.7,INDUSINDBK:.5,BPCL:.5,APOLLOHOSP:.6,TATACONSUM:.5,BRITANNIA:.5,HEROMOTOCO:.5,DIVISLAB:.6};
+const BW={HDFCBANK:28,ICICIBANK:24,SBIN:9,KOTAKBANK:8,AXISBANK:8,INDUSINDBK:2.5,BANKBARODA:3,PNB:2,CANBK:2.5,FEDERALBNK:2,IDFCFIRSTB:1.5,AUBANK:1.5,UNIONBANK:1.5,INDIANB:1.5};
+const SECT_IDX={"Financials":"^NSEBANK","Banks":"^NSEBANK","IT":"^CNXIT","Auto":"^CNXAUTO","FMCG":"^CNXFMCG","Pharma & Health":"^CNXPHARMA","Metals & Materials":"^CNXMETAL"};
+const SECT_CUES={"IT":["^IXIC","INR=X"],"Energy & Power":["BZ=F"],"Auto":["BZ=F","INR=X"],"Financials":["^TNX","^INDIAVIX"],"Banks":["^TNX","^INDIAVIX"],"Pharma & Health":["DX-Y.NYB"],"FMCG":["BZ=F"],"Metals & Materials":["GC=F","SI=F"],"Infra & Defence":["^BSESN"],"Telecom & Retail":["^BSESN"]};
+
+function universe(k){
+  if(k==="n50"){const o=[];for(const [g,l] of Object.entries(SECT))l.forEach(s=>{const nm=(N50.find(x=>x[1]===s)||[0,s])[0];o.push({sym:s+".NS",label:s,name:nm,v:W[s]||.5,g})});return o}
+  if(k==="bn")return BN.map(x=>({sym:x[1]+".NS",label:x[1],name:x[0],v:BW[x[1]]||1,g:"Banks"}));
+  return IND.map(r=>({sym:r[3],label:r[3].replace(/^\^/,"").replace(".NS","").replace("=F","").replace("=X",""),name:r[0],v:r[2]===2?2.2:1,g:r[1]}));
+}
+function squarify(items,x,y,w,h){
+  const total=items.reduce((a,b)=>a+b.v,0);if(!total||w<=0||h<=0)return;
+  const arr=items.map(i=>({it:i,a:i.v*w*h/total}));
+  let rx=x,ry=y,rw=w,rh=h,row=[];
+  const sum=r=>r.reduce((a,b)=>a+b.a,0);
+  const worst=(r,s)=>{const t=sum(r),mx=Math.max(...r.map(z=>z.a)),mn=Math.min(...r.map(z=>z.a));return Math.max(s*s*mx/(t*t),t*t/(s*s*mn))};
+  const lay=r=>{const t=sum(r);
+    if(rw>=rh){const cw=t/rh;let cy=ry;r.forEach(z=>{const hh=z.a/cw;Object.assign(z.it,{x:rx,y:cy,w:cw,h:hh});cy+=hh});rx+=cw;rw-=cw}
+    else{const ch=t/rw;let cx=rx;r.forEach(z=>{const ww=z.a/ch;Object.assign(z.it,{x:cx,y:ry,w:ww,h:ch});cx+=ww});ry+=ch;rh-=ch}};
+  for(const a of arr){const s=Math.min(rw,rh);
+    if(!row.length||worst([...row,a],s)<=worst(row,s))row.push(a);else{lay(row);row=[a]}}
+  if(row.length)lay(row);
+}
+const heat={kind:"n50",items:[],built:false,w:0};
+function buildHeat(){
+  const box=$("#heat");const w=Math.floor(box.clientWidth);if(!w)return;
+  const h=w<600?Math.round(w*1.35):560;box.style.height=h+"px";
+  const items=universe(heat.kind),gm={};
+  items.forEach(i=>(gm[i.g]=gm[i.g]||{name:i.g,items:[],v:0}).items.push(i));
+  const groups=Object.values(gm);
+  groups.forEach(g=>{g.items.sort((a,b)=>b.v-a.v);g.v=g.items.reduce((a,b)=>a+b.v,0)});
+  groups.sort((a,b)=>b.v-a.v);
+  squarify(groups,0,0,w,h);
+  const frag=document.createDocumentFragment();
+  groups.forEach(g=>{
+    const hdr=(groups.length>1&&g.h>40&&g.w>70)?15:0;
+    squarify(g.items,g.x,g.y+hdr,g.w,g.h-hdr);
+    if(hdr){const l=document.createElement("div");l.className="hgl";l.style.cssText=`left:${g.x}px;top:${g.y}px;max-width:${g.w}px`;l.textContent=g.name;frag.appendChild(l)}
+    g.items.forEach(it=>{
+      const el=document.createElement("div");el.className="hm";el.dataset.sym=it.sym;
+      el.style.cssText=`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px;background:#2a3348`;
+      const m=Math.min(it.w,it.h),fs=Math.max(7,Math.min(22,m/4.2,(it.w-4)/(it.label.length*0.62)));
+      if(m>=24){el.style.fontSize=fs+"px";el.innerHTML=`<b>${it.label}</b>`+(m>=36&&it.h>fs*2.6?`<span class="hp">–</span>`:"")}
+      it.el=el;frag.appendChild(el)});
+  });
+  box.innerHTML="";box.appendChild(frag);
+  heat.items=items;heat.built=true;heat.w=w;paintHeat();
+}
+function heatColor(c){
+  if(Math.abs(c)<0.05)return"hsl(220,10%,38%)";
+  const a=Math.min(Math.abs(c)/3,1);
+  return c>0?`hsl(150,${45+a*20}%,${22+a*16}%)`:`hsl(355,${55+a*20}%,${26+a*16}%)`;
+}
+function paintHeat(){
+  if(!heat.built)return;
+  let up=0,dn=0,sum=0,n=0;
+  heat.items.forEach(it=>{const q=store[it.sym];if(!q)return;const c=q.c;
+    it.el.style.background=heatColor(c);
+    const p=it.el.querySelector(".hp");if(p){const t=(c>=0?"+":"")+c.toFixed(2)+"%";if(p.textContent!==t)p.textContent=t}
+    if(c>0.05)up++;else if(c<-0.05)dn++;sum+=c;n++});
+  $("#heatSum").textContent=n?`▲ ${up} बढ़े   ▼ ${dn} गिरे   • औसत ${sum/n>=0?"+":""}${(sum/n).toFixed(2)}%   • ${n}/${heat.items.length} लोड`:"डेटा का इंतज़ार… (पहली बार 10–20 सेकंड लग सकते हैं)";
+}
+$("#heatSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  $$("#heatSeg button").forEach(x=>x.classList.toggle("on",x===b));heat.kind=b.dataset.k;buildHeat();
+  if(heat.kind!=="gam")refreshStocks(false).catch(()=>{})});
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if($("#tab-heat").classList.contains("active")&&Math.abs($("#heat").clientWidth-heat.w)>2)buildHeat()},250)});
+
+/* ---- Detail sheet ---- */
+const YH5=s=>"https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(s)+"?interval=5m&range=1d";
+const YN=s=>"https://query1.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(s)+"&newsCount=6&quotesCount=0";
+async function getJSON(base){
+  for(const i of routeOrder){try{const u=ROUTES[i](base);if(!u)continue;const j=await timedFetch(u,9000);
+    if(routeOrder[0]!==i)routeOrder=[i,...routeOrder.filter(x=>x!==i)];return j}catch(e){}}
+  return null;
+}
+const cleanHTML=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let detailTok=0;
+function closeSheet(){$("#sheet").classList.remove("open");$("#sheetbg").classList.remove("open");detailTok++}
+$("#shX").addEventListener("click",closeSheet);$("#sheetbg").addEventListener("click",closeSheet);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+function groupOf(sym){
+  const b=sym.replace(".NS","");for(const [g,l] of Object.entries(SECT))if(l.includes(b))return g;
+  if(BN.some(x=>x[1]===b))return"Banks";
+  const r=IND.find(r=>r[3]===sym);return r?r[1]:"";
+}
+function analyze(sym,q,meta,group){
+  const L=[],c=q.c,nq=store["^NSEI"];
+  if(nq&&sym!=="^NSEI"&&!sym.startsWith("^")||(nq&&sym.endsWith(".NS"))){const d=c-nq.c;
+    L.push(`Nifty ${nq.c>=0?"+":""}${nq.c.toFixed(2)}% पर है, और यह उससे ${Math.abs(d).toFixed(2)}% ${d>=0?"बेहतर (outperform)":"कमज़ोर (underperform)"} चल रहा है।`)}
+  const si=SECT_IDX[group];
+  if(si&&store[si]&&si!==sym){const s=store[si];
+    L.push(`${group} सेक्टर इंडेक्स ${s.c>=0?"+":""}${s.c.toFixed(2)}% है — ${(c>=0)===(s.c>=0)?"स्टॉक सेक्टर की चाल के साथ है":"स्टॉक सेक्टर से उल्टा चल रहा है, यानी इसका अपना अलग कारण हो सकता है"}।`)}
+  (SECT_CUES[group]||["^GSPC","^INDIAVIX"]).forEach(cs=>{
+    const x=store[cs],r=IND.find(r=>r[3]===cs);if(!x||!r||cs===sym)return;
+    const imp=r[4]?-x.c:x.c,t=Math.abs(x.c)<0.2?"असर कम":imp>0?"सेंटिमेंट के लिए सकारात्मक":"सेंटिमेंट पर दबाव";
+    L.push(`${r[0]} ${x.c>=0?"+":""}${x.c.toFixed(2)}% — ${t}।`)});
+  if(meta){
+    const hi=meta.regularMarketDayHigh,lo=meta.regularMarketDayLow;
+    if(hi&&lo&&hi>lo){const pos=(q.p-lo)/(hi-lo);L.push(pos>.8?"आज की रेंज के ऊपरी हिस्से में है — खरीदारी का दबाव दिख रहा है।":pos<.2?"आज की रेंज के निचले हिस्से में है — बिकवाली का दबाव दिख रहा है।":"आज की रेंज के बीच में है।")}
+    if(meta.fiftyTwoWeekHigh&&q.p>=meta.fiftyTwoWeekHigh*0.97)L.push("52 हफ़्ते के हाई के बहुत पास है।");
+    if(meta.fiftyTwoWeekLow&&q.p<=meta.fiftyTwoWeekLow*1.03)L.push("52 हफ़्ते के लो के बहुत पास है।");
+  }
+  if(current.n)L.push(`कुल मार्केट सेंटिमेंट: ${current.label} (Bullish ${current.bull}%)।`);
+  return L;
+}
+function spark(closes,prev,up){
+  if(closes.length<2)return"";
+  const mn=Math.min(...closes,prev||Infinity),mx=Math.max(...closes,prev||-Infinity),rg=(mx-mn)||1;
+  const pts=closes.map((v,i)=>`${(i/(closes.length-1)*300).toFixed(1)},${(78-(v-mn)/rg*72).toFixed(1)}`).join(" ");
+  const py=prev?(78-(prev-mn)/rg*72).toFixed(1):null,col=up?"#36d399":"#ff5c6c";
+  return`<svg viewBox="0 0 300 80" width="100%" height="110" preserveAspectRatio="none">${py?`<line x1="0" x2="300" y1="${py}" y2="${py}" stroke="#8b97b0" stroke-dasharray="3 3" stroke-width="1"/>`:""}<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+async function openDetail(sym,name){
+  const tok=++detailTok,group=groupOf(sym);
+  $("#shTitle").textContent=name||sym;$("#shSym").textContent=sym+(group?"  •  "+group:"");
+  const q0=store[sym];
+  $("#shHead").innerHTML=q0?`<div class="bigp num">${fmt(q0.p)}</div><div class="chg num ${sgn(q0.c)}">${q0.c>=0?"▲ +":"▼ "}${fmt(q0.c)}%</div>`:"";
+  $("#shBody").innerHTML='<p class="note">पूरा डिटेल लोड हो रहा है…</p>';
+  $("#sheetbg").classList.add("open");$("#sheet").classList.add("open");
+  const [cj,nj]=await Promise.all([getJSON(YH5(sym)),getJSON(YN(sym))]);
+  if(tok!==detailTok)return;
+  const res=cj&&cj.chart&&cj.chart.result&&cj.chart.result[0],meta=res&&res.meta;
+  let q=q0;
+  if(!q&&meta&&meta.regularMarketPrice!=null){const pv=meta.chartPreviousClose??meta.previousClose;q={p:meta.regularMarketPrice,c:pv?(meta.regularMarketPrice-pv)/pv*100:0}}
+  if(!q){$("#shBody").innerHTML='<p class="note">इस समय डेटा नहीं मिला। थोड़ी देर बाद फिर कोशिश करें, या मेनू से Worker URL सेट करें।</p>';return}
+  const prev=meta?(meta.chartPreviousClose??meta.previousClose):null;
+  $("#shHead").innerHTML=`<div class="bigp num">${fmt(q.p)} <small style="font-size:13px;color:var(--mut)">${meta&&meta.currency||""}</small></div><div class="chg num ${sgn(q.c)}">${q.c>=0?"▲ +":"▼ "}${fmt(q.c)}%${prev?`  (${q.p-prev>=0?"+":""}${fmt(q.p-prev)})`:""}</div>`;
+  let closes=[];try{closes=res.indicators.quote[0].close.filter(v=>v!=null)}catch(e){}
+  let h=spark(closes,prev,q.c>=0);
+  if(meta){
+    const hi=meta.fiftyTwoWeekHigh,lo=meta.fiftyTwoWeekLow;
+    const cell=(l,v)=>`<div><span>${l}</span><b class="num">${v==null?"–":(typeof v==="number"?fmt(v):v)}</b></div>`;
+    h+=`<div class="sgrid">${cell("पिछला बंद",prev)}${cell("आज का हाई",meta.regularMarketDayHigh)}${cell("आज का लो",meta.regularMarketDayLow)}${cell("वॉल्यूम",meta.regularMarketVolume!=null?Number(meta.regularMarketVolume).toLocaleString("en-IN"):null)}${cell("52 हफ़्ते हाई",hi)}${cell("52 हफ़्ते लो",lo)}</div>`;
+    if(hi&&lo&&hi>lo){const pos=clamp((q.p-lo)/(hi-lo)*100,0,100);h+=`<div class="note">52 हफ़्ते की रेंज में स्थिति: ${pos.toFixed(0)}%</div><div class="rng"><i style="left:calc(${pos}% - 2px)"></i></div>`}
+  }
+  const why=analyze(sym,q,meta,group);
+  h+=`<div class="sh2">${q.c>=0?"यह क्यों बढ़ रहा है?":"यह क्यों गिर रहा है?"} (ऑटो-विश्लेषण)</div><ul class="why">${why.map(x=>`<li>${cleanHTML(x)}</li>`).join("")||"<li>कारण निकालने लायक डेटा अभी नहीं है।</li>"}</ul>`;
+  h+=`<div class="sh2">ताज़ा ख़बरें</div><div class="news" id="newsBox"></div><p class="note">ध्यान दें: ऊपर का विश्लेषण सिर्फ़ मार्केट-डेटा की तुलना पर आधारित है। असली कारण (नतीजे, ऑर्डर, नीति आदि) अक्सर ख़बरों में होता है — नीचे की हेडलाइंस देखें। यह निवेश सलाह नहीं है।</p>`;
+  $("#shBody").innerHTML=h;
+  const nb=$("#newsBox"),news=(nj&&nj.news)||[];
+  if(!news.length)nb.innerHTML='<p class="note">अभी ख़बरें नहीं मिलीं।</p>';
+  else news.slice(0,6).forEach(n=>{const a=document.createElement("a");a.href=n.link;a.target="_blank";a.rel="noopener noreferrer";
+    a.textContent=n.title;const s=document.createElement("small");
+    s.textContent=(n.publisher||"")+(n.providerPublishTime?" • "+new Date(n.providerPublishTime*1000).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"");
+    a.appendChild(s);nb.appendChild(a)});
+}
+// क्लिक हैंडलर: heatmap, Sunny tiles, Pulse tiles, Gamini rows
+$("#heat").addEventListener("click",e=>{const t=e.target.closest(".hm");if(!t)return;
+  const it=heat.items.find(x=>x.sym===t.dataset.sym);openDetail(t.dataset.sym,it&&it.name)});
+["#n50","#bn","#pulse"].forEach(id=>$(id).addEventListener("click",e=>{const t=e.target.closest(".tile[data-sym]");if(t)openDetail(t.dataset.sym,t.dataset.name)}));
+$("#gBody").addEventListener("click",e=>{if(e.target.closest(".lock"))return;const tr=e.target.closest("tr[data-i]");if(!tr)return;
+  const r=IND[+tr.dataset.i];openDetail(r[3],r[0])});
+
 /* ---------- टैब & मेनू ---------- */
 $$("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{
   $$("nav.tabs button").forEach(x=>x.classList.toggle("active",x===b));
   $$(".tab").forEach(t=>t.classList.toggle("active",t.id==="tab-"+b.dataset.tab));
   window.scrollTo(0,0);
   if(b.dataset.tab==="sunny"){paintStocks();refreshStocks(false).catch(()=>{})}
+  if(b.dataset.tab==="heat"){buildHeat();paintHeat();refreshStocks(false).catch(()=>{})}
 }));
 $("#menuBtn").addEventListener("click",e=>{e.stopPropagation();$("#menu").classList.toggle("open")});
 document.addEventListener("click",()=>$("#menu").classList.remove("open"));
