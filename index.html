@@ -1,2171 +1,457 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>BBK Market Sentiment & Live Terminal</title>
-<link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#060913" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BBK Terminal Pro – Live Market Dashboard</title>
 <style>
-  :root {
-    --bg-obsidian: #060913;
-    --bg-card: #0d1324;
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-gold: rgba(245, 158, 11, 0.35);
-    --gold: #f59e0b;
-    --gold-light: #fbbf24;
-    --emerald: #10b981;
-    --crimson: #ef4444;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --text-dim: #64748b;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: var(--bg-obsidian);
-    background-image:
-      radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.07) 0%, transparent 38%),
-      radial-gradient(circle at 88% 15%, rgba(99, 102, 241, 0.08) 0%, transparent 42%);
-    color: var(--text-main);
-    line-height: 1.45;
-    min-height: 100vh;
-    padding-bottom: 36px;
-    overflow-x: hidden;
-  }
-
-  /* STICKY TOP HEADER */
-  .top-header {
-    position: sticky;
-    top: 0;
-    z-index: 900;
-    background: rgba(6, 9, 19, 0.95);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border-gold);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
-  }
-
-  .header-row {
-    max-width: 1140px;
-    margin: 0 auto;
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .brand-wrap {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-  }
-
-  .brand-crown {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, var(--gold) 0%, #b45309 100%);
-    color: #060913;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    font-weight: 900;
-    flex-shrink: 0;
-    box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
-  }
-
-  .brand-text h1 {
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    color: var(--gold-light);
-    white-space: nowrap;
-  }
-
-  .live-meta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    color: var(--text-muted);
-    margin-top: 1px;
-    flex-wrap: wrap;
-  }
-
-  .live-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: rgba(16, 185, 129, 0.16);
-    border: 1px solid rgba(16, 185, 129, 0.4);
-    color: #34d399;
-    font-weight: 700;
-    font-size: 10.5px;
-  }
-
-  .live-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #10b981;
-    animation: pulseDot 1.4s infinite;
-  }
-
-  @keyframes pulseDot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.35; transform: scale(0.8); }
-  }
-
-  .dots-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 11px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-gold);
-    color: var(--gold-light);
-    font-size: 20px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  /* 3-TAB NAVIGATION BAR */
-  .nav-tabs {
-    max-width: 1140px;
-    margin: 0 auto;
-    padding: 0 12px 9px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
-  }
-
-  .tab-btn {
-    min-height: 42px;
-    padding: 7px 6px;
-    border-radius: 11px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    transition: all 0.18s ease;
-    white-space: nowrap;
-  }
-
-  .tab-btn.active {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(99, 102, 241, 0.18) 100%);
-    border-color: var(--gold);
-    color: var(--gold-light);
-    box-shadow: 0 2px 12px rgba(245, 158, 11, 0.2);
-  }
-
-  /* MAIN CONTAINER */
-  .container {
-    max-width: 1140px;
-    margin: 0 auto;
-    padding: 14px 12px 40px;
-  }
-
-  .view-section {
-    display: none;
-  }
-
-  .view-section.active {
-    display: block;
-    animation: fadeIn 0.2s ease;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* GLASS CARDS */
-  .glass-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    padding: 15px;
-    margin-bottom: 14px;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-  }
-
-  .glass-card.gold-rim {
-    border: 1px solid var(--border-gold);
-    background: linear-gradient(160deg, var(--bg-card) 0%, var(--bg-obsidian) 100%);
-  }
-
-  .section-title {
-    font-size: 12.5px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--gold-light);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 11px;
-  }
-
-  /* HERO VERDICT CARD */
-  .verdict-banner {
-    border-radius: 14px;
-    padding: 14px;
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.18) 0%, rgba(13, 19, 36, 0.95) 75%);
-    border: 1px solid rgba(239, 68, 68, 0.45);
-    margin-bottom: 12px;
-  }
-
-  .verdict-banner.bullish {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(13, 19, 36, 0.95) 75%);
-    border-color: rgba(16, 185, 129, 0.45);
-  }
-
-  .verdict-banner.neutral {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(13, 19, 36, 0.95) 75%);
-    border-color: rgba(245, 158, 11, 0.45);
-  }
-
-  .verdict-main-text {
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: 0.3px;
-    color: #fca5a5;
-    margin-bottom: 4px;
-  }
-
-  .verdict-banner.bullish .verdict-main-text { color: #6ee7b7; }
-  .verdict-banner.neutral .verdict-main-text { color: #fcd34d; }
-
-  .score-subline {
-    font-size: 12.5px;
-    color: var(--text-main);
-    font-weight: 600;
-    margin-bottom: 10px;
-  }
-
-  .prob-bar-wrap {
-    height: 11px;
-    background: #1e293b;
-    border-radius: 999px;
-    overflow: hidden;
-    display: flex;
-    margin-bottom: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .prob-up {
-    background: linear-gradient(90deg, #059669, #10b981);
-    height: 100%;
-    transition: width 0.3s ease;
-  }
-
-  .prob-down {
-    background: linear-gradient(90deg, #ef4444, #b91c1c);
-    height: 100%;
-    transition: width 0.3s ease;
-  }
-
-  .prob-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11.5px;
-    font-weight: 700;
-  }
-
-  .strategy-box {
-    background: rgba(99, 102, 241, 0.12);
-    border: 1px solid rgba(99, 102, 241, 0.35);
-    border-radius: 11px;
-    padding: 10px 12px;
-    font-size: 12.5px;
-    color: #e0e7ff;
-    margin-bottom: 12px;
-  }
-
-  .quick-actions-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .btn-gold {
-    min-height: 44px;
-    padding: 9px 12px;
-    border-radius: 11px;
-    border: none;
-    background: linear-gradient(135deg, var(--gold) 0%, #d97706 100%);
-    color: #060913;
-    font-size: 12.5px;
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .btn-outline {
-    min-height: 44px;
-    padding: 9px 12px;
-    border-radius: 11px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--border-gold);
-    color: var(--gold-light);
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  /* PREDICTION ACCURACY CALENDAR */
-  .cal-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 7px;
-    margin-bottom: 12px;
-  }
-
-  .cal-stat-box {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border-subtle);
-    border-radius: 11px;
-    padding: 8px 6px;
-    text-align: center;
-  }
-
-  .cal-stat-val {
-    font-size: 15px;
-    font-weight: 900;
-    color: var(--gold-light);
-  }
-
-  .cal-stat-lbl {
-    font-size: 10px;
-    color: var(--text-muted);
-    font-weight: 700;
-    margin-top: 2px;
-  }
-
-  .today-log-box {
-    background: rgba(245, 158, 11, 0.08);
-    border: 1px solid var(--border-gold);
-    border-radius: 12px;
-    padding: 11px;
-    margin-bottom: 12px;
-  }
-
-  .today-log-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 8px;
-    color: #fde68a;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-  .outcome-btn-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr 0.85fr;
-    gap: 6px;
-  }
-
-  .outcome-btn {
-    min-height: 40px;
-    border-radius: 9px;
-    font-size: 11.5px;
-    font-weight: 800;
-    cursor: pointer;
-    border: 1px solid transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-  }
-
-  .outcome-btn.hit {
-    background: rgba(16, 185, 129, 0.18);
-    border-color: rgba(16, 185, 129, 0.5);
-    color: #6ee7b7;
-  }
-
-  .outcome-btn.miss {
-    background: rgba(239, 68, 68, 0.18);
-    border-color: rgba(239, 68, 68, 0.5);
-    color: #fca5a5;
-  }
-
-  .outcome-btn.sideways {
-    background: rgba(148, 163, 184, 0.15);
-    border-color: rgba(148, 163, 184, 0.4);
-    color: #e2e8f0;
-  }
-
-  .cal-nav-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-  }
-
-  .cal-month-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-main);
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  .cal-month-label {
-    font-size: 13.5px;
-    font-weight: 800;
-    color: var(--text-main);
-  }
-
-  .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 5px;
-  }
-
-  .cal-weekday {
-    text-align: center;
-    font-size: 10.5px;
-    font-weight: 700;
-    color: var(--text-dim);
-    padding-bottom: 4px;
-  }
-
-  .cal-day {
-    min-height: 44px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border-subtle);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-muted);
-    cursor: pointer;
-  }
-
-  .cal-day.empty {
-    background: transparent;
-    border: none;
-    cursor: default;
-  }
-
-  .cal-day.hit {
-    background: rgba(16, 185, 129, 0.2);
-    border-color: #10b981;
-    color: #ecfdf5;
-  }
-
-  .cal-day.miss {
-    background: rgba(239, 68, 68, 0.2);
-    border-color: #ef4444;
-    color: #fef2f2;
-  }
-
-  .cal-day.sideways {
-    background: rgba(245, 158, 11, 0.16);
-    border-color: #f59e0b;
-    color: #fef3c7;
-  }
-
-  .cal-day.today {
-    box-shadow: 0 0 0 2px var(--gold-light);
-    color: #ffffff;
-  }
-
-  .cal-day.selected {
-    transform: scale(1.04);
-    border-width: 2px;
-    border-color: #818cf8;
-  }
-
-  .cal-badge-mini {
-    font-size: 9.5px;
-    line-height: 1;
-    margin-top: 2px;
-  }
-
-  .day-inspector {
-    margin-top: 11px;
-    padding: 11px;
-    border-radius: 12px;
-    background: rgba(6, 9, 19, 0.75);
-    border: 1px solid var(--border-gold);
-  }
-
-  .inspector-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-    font-size: 12.5px;
-    font-weight: 800;
-  }
-
-  .inspector-input {
-    width: 100%;
-    margin-top: 7px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-main);
-    font-size: 12px;
-  }
-
-  /* JOURNAL & PULSE */
-  .journal-area {
-    width: 100%;
-    min-height: 82px;
-    padding: 10px 12px;
-    border-radius: 11px;
-    background: rgba(6, 9, 19, 0.75);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-main);
-    font-size: 12.5px;
-    resize: vertical;
-  }
-
-  .pulse-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  @media (min-width: 768px) {
-    .pulse-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  .pulse-item {
-    padding: 10px;
-    border-radius: 11px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border-subtle);
-  }
-
-  .pulse-name {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--text-muted);
-    margin-bottom: 3px;
-  }
-
-  .pulse-status {
-    font-size: 12.5px;
-    font-weight: 800;
-  }
-
-  .pulse-status.up { color: #34d399; }
-  .pulse-status.down { color: #f87171; }
-
-  /* GAMINI 32 CARDS */
-  .search-bar {
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-gold);
-    color: var(--text-main);
-    font-size: 13px;
-    margin-bottom: 10px;
-  }
-
-  .filter-pills {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    margin-bottom: 10px;
-    scrollbar-width: none;
-  }
-
-  .filter-pills::-webkit-scrollbar {
-    display: none;
-  }
-
-  .pill-btn {
-    padding: 7px 12px;
-    border-radius: 999px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-muted);
-    font-size: 11.5px;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .pill-btn.active {
-    background: var(--gold);
-    color: #060913;
-    border-color: var(--gold);
-  }
-
-  .cards-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 11px;
-  }
-
-  @media (min-width: 768px) {
-    .cards-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  .ind-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
-    padding: 13px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .ind-card.is-up { border-color: rgba(16, 185, 129, 0.45); }
-  .ind-card.is-down { border-color: rgba(239, 68, 68, 0.45); }
-
-  .ind-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .ind-title {
-    font-size: 13.5px;
-    font-weight: 800;
-    color: var(--text-main);
-  }
-
-  .badge-2x {
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: rgba(245, 158, 11, 0.2);
-    border: 1px solid var(--gold);
-    color: var(--gold-light);
-    font-size: 10px;
-    font-weight: 900;
-    white-space: nowrap;
-  }
-
-  .badge-live-tag {
-    padding: 2px 6px;
-    border-radius: 5px;
-    background: rgba(16, 185, 129, 0.16);
-    border: 1px solid rgba(16, 185, 129, 0.4);
-    color: #34d399;
-    font-size: 9.5px;
-    font-weight: 800;
-    margin-left: 4px;
-  }
-
-  .chk-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 9px;
-  }
-
-  .chk-btn {
-    min-height: 48px;
-    border-radius: 11px;
-    border: 1.5px solid var(--border-subtle);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .chk-btn.up.selected {
-    background: linear-gradient(135deg, #059669, #10b981);
-    border-color: #34d399;
-    color: #ffffff;
-  }
-
-  .chk-btn.down.selected {
-    background: linear-gradient(135deg, #dc2626, #ef4444);
-    border-color: #f87171;
-    color: #ffffff;
-  }
-
-  .proof-box {
-    background: rgba(6, 9, 19, 0.72);
-    border-left: 3px solid var(--gold);
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 11.5px;
-    color: #cbd5e1;
-  }
-
-  .proof-box strong {
-    color: var(--gold-light);
-    display: block;
-    margin-bottom: 2px;
-    font-size: 11px;
-  }
-
-  /* SUNNY PAGE */
-  .vix-gauge-card {
-    background: linear-gradient(135deg, #131b33 0%, #090e1c 100%);
-    border: 1px solid var(--border-gold);
-    border-radius: 14px;
-    padding: 13px;
-    margin-top: 10px;
-  }
-
-  .vix-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 7px;
-  }
-
-  .vix-val {
-    font-size: 18px;
-    font-weight: 900;
-    color: #f87171;
-  }
-
-  .vix-bar {
-    height: 9px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #10b981 0%, #f59e0b 55%, #ef4444 100%);
-    position: relative;
-    margin-bottom: 6px;
-  }
-
-  .vix-marker {
-    position: absolute;
-    top: -3px;
-    width: 5px;
-    height: 15px;
-    background: #ffffff;
-    border-radius: 3px;
-    box-shadow: 0 0 8px #ffffff;
-  }
-
-  .stocks-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  @media (min-width: 640px) {
-    .stocks-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (min-width: 960px) {
-    .stocks-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  .stock-card {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
-    padding: 10px 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .stock-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .stock-name {
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--text-main);
-  }
-
-  .stock-tag {
-    font-size: 10px;
-    padding: 1px 6px;
-    border-radius: 5px;
-    background: rgba(99, 102, 241, 0.2);
-    color: #c7d2fe;
-    margin-left: 5px;
-  }
-
-  .stock-price {
-    text-align: right;
-    font-size: 12.5px;
-    font-weight: 800;
-  }
-
-  .stock-chg.pos { color: #34d399; font-size: 11px; }
-  .stock-chg.neg { color: #f87171; font-size: 11px; }
-
-  .stock-chk-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-
-  .stock-btn {
-    min-height: 40px;
-    border-radius: 9px;
-    border: 1px solid var(--border-subtle);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  .stock-btn.up.selected {
-    background: #059669;
-    border-color: #34d399;
-    color: #ffffff;
-  }
-
-  .stock-btn.down.selected {
-    background: #dc2626;
-    border-color: #f87171;
-    color: #ffffff;
-  }
-
-  .index-result-box {
-    margin-top: 13px;
-    padding: 13px;
-    border-radius: 13px;
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(15, 23, 42, 0.95) 100%);
-    border: 1px solid var(--gold);
-  }
-
-  .index-result-title {
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--gold-light);
-    margin-bottom: 4px;
-  }
-
-  .index-result-main {
-    font-size: 16px;
-    font-weight: 900;
-    color: #ffffff;
-  }
-
-  /* DRAWER */
-  .drawer-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.7);
-    z-index: 1000;
-    display: none;
-  }
-
-  .drawer-backdrop.open { display: block; }
-
-  .drawer-panel {
-    position: fixed;
-    top: 0;
-    right: -320px;
-    width: 295px;
-    max-width: 85vw;
-    height: 100vh;
-    background: #0b1020;
-    border-left: 1px solid var(--border-gold);
-    z-index: 1001;
-    padding: 16px;
-    overflow-y: auto;
-    transition: right 0.22s ease;
-  }
-
-  .drawer-panel.open { right: 0; }
-
-  .drawer-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border-subtle);
-    margin-bottom: 14px;
-  }
-
-  .drawer-btn {
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    border-radius: 10px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-main);
-    font-size: 12.5px;
-    font-weight: 700;
-    text-align: left;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  /* TOAST */
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(80px);
-    background: #1e293b;
-    border: 1px solid var(--gold);
-    color: #ffffff;
-    padding: 10px 16px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 700;
-    z-index: 1300;
-    opacity: 0;
-    transition: all 0.25s ease;
-    pointer-events: none;
-    white-space: nowrap;
-  }
-
-  .toast.show {
-    transform: translateX(-50%) translateY(0);
-    opacity: 1;
-  }
+:root{
+  --bg:#0d1320;--panel:#151d2e;--panel2:#1b2539;--line:#26324a;
+  --tx:#e8edf6;--mut:#8b97b0;--amb:#f2a33a;--up:#36d399;--dn:#ff5c6c;--flat:#8b97b0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;font-size:15px}
+body{padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+.num{font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:20;background:rgba(13,19,32,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
+header h1 span{color:var(--amb)}
+.sp{flex:1}
+.status{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--flat)}
+.dot.ok{background:var(--up)}.dot.warn{background:var(--amb)}.dot.bad{background:var(--dn)}
+.iconbtn{background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:8px;width:36px;height:36px;font-size:18px;cursor:pointer}
+.menu{position:absolute;right:12px;top:52px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-width:230px;padding:6px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);padding:11px 12px;border-radius:7px;font-size:14px;cursor:pointer}
+.menu button:hover{background:var(--line)}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.tab{display:none}.tab.active{display:block}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:0;color:var(--mut);padding:12px 4px;font-size:14px;font-weight:600;cursor:pointer}
+nav.tabs button.active{color:var(--amb);box-shadow:inset 0 2px 0 var(--amb)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:14px;color:var(--mut);font-weight:600}
+.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.verdict{font-size:30px;font-weight:800;line-height:1.1}
+.verdict.up{color:var(--up)}.verdict.dn{color:var(--dn)}.verdict.fl{color:var(--amb)}
+.sub{color:var(--mut);font-size:13px;margin-top:4px}
+.bar{height:12px;border-radius:6px;background:var(--dn);overflow:hidden;margin:10px 0 4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--up);width:50%;transition:width .6s ease}
+.barlab{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;position:relative;contain:content}
+.tile .n{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .p{font-size:17px;font-weight:700;margin-top:3px}
+.tile .c{font-size:13px;font-weight:600;margin-top:1px}
+.up{color:var(--up)}.dn{color:var(--dn)}.fl{color:var(--flat)}
+.flash-up{animation:fu .8s}.flash-dn{animation:fd .8s}
+@keyframes fu{from{background:rgba(54,211,153,.28)}to{background:transparent}}
+@keyframes fd{from{background:rgba(255,92,108,.28)}to{background:transparent}}
+.strategy{display:flex;gap:12px;flex-wrap:wrap}
+.strategy div.s{flex:1 1 220px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.strategy b{color:var(--amb)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(242,163,58,.15);color:var(--amb)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input,.tools select{background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:10px 12px;font-size:14px;flex:1 1 150px;min-width:0}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:12px;color:var(--mut);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-weight:600;position:sticky;top:57px;background:var(--bg)}
+.tbl td{padding:9px 6px;border-bottom:1px solid var(--line);font-size:14px}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl .tk{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--mut)}
+.lock{background:none;border:0;font-size:16px;cursor:pointer;opacity:.5}
+.lock.on{opacity:1}
+.hide-sm{display:table-cell}
+@media(max-width:620px){.hide-sm{display:none}.verdict{font-size:25px}}
+.gauge{display:flex;align-items:center;gap:14px}
+.gauge .big{font-size:34px;font-weight:800}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal .h{font-size:11px;color:var(--mut)}
+.cal .d{aspect-ratio:1/1;border-radius:7px;background:var(--panel2);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid transparent;cursor:default}
+.cal .d.HIT{background:rgba(54,211,153,.18);border-color:var(--up)}
+.cal .d.MISS{background:rgba(255,92,108,.18);border-color:var(--dn)}
+.cal .d.PEND{border-color:var(--amb)}
+.cal .d small{font-size:9px;font-weight:700}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+.stats div b{display:block;font-size:20px}
+.stats div span{font-size:12px;color:var(--mut)}
+textarea{width:100%;min-height:130px;background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:12px;font-size:14px;font-family:inherit;resize:vertical}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.toast.show{opacity:1}
+.note{font-size:12px;color:var(--mut);line-height:1.5}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
-<header class="top-header">
-  <div class="header-row">
-    <div class="brand-wrap">
-      <div class="brand-crown">👑</div>
-      <div class="brand-text">
-        <h1>BBK TERMINAL PRO</h1>
-        <div class="live-meta">
-          <span class="live-pill"><span class="live-dot"></span> <span id="liveTimerLabel">LIVE 10s</span></span>
-          <span id="lastSyncTime">Loading Live IST...</span>
-          <span id="proxyStatusBadge" style="color:#fbbf24;font-weight:700;">• Multi-Proxy</span>
-        </div>
-      </div>
-    </div>
-    <button class="dots-btn" id="openDrawerBtn" aria-label="Menu">⋮</button>
+<header>
+  <h1>BBK <span>Terminal Pro</span></h1>
+  <div class="sp"></div>
+  <div class="status"><span class="dot" id="dot"></span><span id="stat">लोड हो रहा है…</span></div>
+  <button class="iconbtn" id="menuBtn" aria-label="Menu">⋮</button>
+  <div class="menu" id="menu">
+    <button id="mAuto">Auto-update: ON</button>
+    <button id="mSync">Force sync अभी</button>
+    <button id="mUnlock">सभी Manual Lock रीसेट करें</button>
+    <button id="mWorker">Apna Proxy / Worker URL set karo</button>
+    <button id="mCopy">पूरी मार्केट रिपोर्ट कॉपी करें</button>
   </div>
-
-  <nav class="nav-tabs" role="tablist">
-    <button class="tab-btn active" data-tab="home">🏠 Home</button>
-    <button class="tab-btn" data-tab="gamini">⚡ Gamini (32)</button>
-    <button class="tab-btn" data-tab="sunny">☀️ Sunny (N50)</button>
-  </nav>
 </header>
 
-<div class="drawer-backdrop" id="drawerBackdrop"></div>
-<aside class="drawer-panel" id="drawerPanel" aria-label="Settings Drawer">
-  <div class="drawer-head">
-    <strong style="color:var(--gold-light);font-size:14px;">⚙️ Terminal Controls</strong>
-    <button id="closeDrawerBtn" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
-  </div>
-  <button class="drawer-btn" id="toggleAutoBtn">
-    <span>🔄 10s Live Auto-Update</span>
-    <strong id="autoStatusText" style="color:#34d399;">ON</strong>
-  </button>
-  <button class="drawer-btn" id="forceSyncBtn">
-    <span>⚡ Force Sync All 32 + 64 Stocks</span>
-    <span>→</span>
-  </button>
-  <button class="drawer-btn" id="resetManualBtn">
-    <span>🔓 Unlock All Manual Overrides</span>
-    <span>↺</span>
-  </button>
-  <button class="drawer-btn" id="resetAccuracyBtn">
-    <span>📅 Reset Calendar Logs</span>
-    <span>↺</span>
-  </button>
-  <button class="drawer-btn" id="drawerCopyReportBtn">
-    <span>📲 Copy Full Market Report</span>
-    <span>📋</span>
-  </button>
-  <div style="margin-top:14px;font-size:11px;font-weight:800;color:var(--gold-light);margin-bottom:8px;">QUICK GAMINI FILTERS</div>
-  <div id="drawerCatList"></div>
-</aside>
-
-<main class="container">
-
-  <!-- PAGE 1: HOME VIEW -->
-  <section class="view-section active" id="view-home">
-    <div class="glass-card gold-rim">
-      <div class="section-title">
-        <span>📊 MASTER MARKET SENTIMENT ENGINE</span>
-        <span style="font-size:11px;color:#34d399;" id="liveCountTag">ALL 32 LIVE</span>
-      </div>
-
-      <div class="verdict-banner" id="heroVerdictBanner">
-        <div class="verdict-main-text" id="heroVerdictText">ALL RESULT: CALCULATING...</div>
-        <div class="score-subline" id="heroScoreSubline">Syncing live market breadth &amp; global indicators...</div>
-        <div class="prob-bar-wrap">
-          <div class="prob-up" id="heroProbUp" style="width:50%"></div>
-          <div class="prob-down" id="heroProbDown" style="width:50%"></div>
-        </div>
-        <div class="prob-labels">
-          <span style="color:#34d399;" id="heroUpPctLabel">BULLISH: 50%</span>
-          <span style="color:#f87171;" id="heroDownPctLabel">BEARISH: 50%</span>
+<main>
+  <!-- HOME -->
+  <section class="tab active" id="tab-home">
+    <div class="card">
+      <h2>Master Market Sentiment</h2>
+      <div class="hero">
+        <div>
+          <div class="verdict fl" id="verdict">–</div>
+          <div class="sub" id="verdictSub">डेटा का इंतज़ार…</div>
         </div>
       </div>
-
-      <div class="strategy-box" id="strategySuggestBox">
-        🎯 <strong>STRATEGY:</strong> Waiting for live feed confirmation...
-      </div>
-
-      <div class="quick-actions-row">
-        <button class="btn-outline" id="homeShareBtn">📲 Share / Copy Report</button>
-        <button class="btn-gold" id="jumpGaminiBtn">⚡ Open 32 Indicators →</button>
-      </div>
+      <div class="bar"><i id="bullBar"></i></div>
+      <div class="barlab"><span class="up" id="bullPct">Bullish 50%</span><span class="dn" id="bearPct">Bearish 50%</span></div>
     </div>
 
-    <!-- CALENDAR -->
-    <div class="glass-card gold-rim">
-      <div class="section-title">
-        <span>📅 PREDICTION ACCURACY CALENDAR</span>
-        <span style="font-size:11px;color:#34d399;">AUTO-DATE LIVE</span>
-      </div>
-
-      <div class="cal-stats-grid">
-        <div class="cal-stat-box">
-          <div class="cal-stat-val" id="statWinRate">80%</div>
-          <div class="cal-stat-lbl">WIN RATE</div>
-        </div>
-        <div class="cal-stat-box">
-          <div class="cal-stat-val" style="color:#34d399;" id="statHits">4</div>
-          <div class="cal-stat-lbl">✅ SAHI (HIT)</div>
-        </div>
-        <div class="cal-stat-box">
-          <div class="cal-stat-val" style="color:#f87171;" id="statMisses">1</div>
-          <div class="cal-stat-lbl">❌ GALAT (MISS)</div>
-        </div>
-        <div class="cal-stat-box">
-          <div class="cal-stat-val" style="color:#fbbf24;" id="statStreak">2 🔥</div>
-          <div class="cal-stat-lbl">WIN STREAK</div>
-        </div>
-      </div>
-
-      <div class="today-log-box">
-        <div class="today-log-top">
-          <span>Today (<span id="todayDateDisplay">--</span>): <strong id="todayPredLabel">LIVE</strong></span>
-          <span id="todayLoggedStatus" style="font-size:11px;color:#94a3b8;">Mark Close Result:</span>
-        </div>
-        <div class="outcome-btn-row">
-          <button class="outcome-btn hit" data-outcome="hit">✅ Prediction Sahi</button>
-          <button class="outcome-btn miss" data-outcome="miss">❌ Prediction Galat</button>
-          <button class="outcome-btn sideways" data-outcome="sideways">➖ Sideways</button>
-        </div>
-      </div>
-
-      <div class="cal-nav-header">
-        <button class="cal-month-btn" id="prevMonthBtn" aria-label="Previous Month">‹</button>
-        <div class="cal-month-label" id="calMonthTitle">December 2026</div>
-        <button class="cal-month-btn" id="nextMonthBtn" aria-label="Next Month">›</button>
-      </div>
-
-      <div class="cal-grid" id="calendarGrid"></div>
-
-      <div class="day-inspector" id="dayInspector">
-        <div class="inspector-head">
-          <span id="inspDateTitle" style="color:var(--gold-light);">📅 Today</span>
-          <span id="inspStatusBadge" style="font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(245,158,11,0.2);color:#fde68a;">PENDING CLOSE</span>
-        </div>
-        <div style="font-size:12px;color:#cbd5e1;" id="inspPredText">System Prediction: Syncing...</div>
-        <div style="font-size:12px;color:#94a3b8;margin-top:2px;" id="inspActualText">Actual Market: Live Session</div>
-        <input type="text" class="inspector-input" id="inspNoteInput" placeholder="Is din ka note likhein (auto-save)...">
-      </div>
+    <div class="card">
+      <h2>Strategy Box</h2>
+      <div class="strategy" id="strategy"></div>
+      <p class="note" style="margin:10px 0 0">यह सिर्फ़ शैक्षिक संकेत है, निवेश सलाह नहीं। ट्रेड से पहले अपना विश्लेषण और रिस्क ज़रूर देखें।</p>
     </div>
 
-    <div class="glass-card">
-      <div class="section-title">
-        <span>📝 DAILY TRADE PLAN &amp; LEVELS JOURNAL</span>
-        <span id="journalSavedTag" style="font-size:11px;color:#34d399;">Saved ✓</span>
-      </div>
-      <textarea class="journal-area" id="tradeJournalArea" placeholder="Apne intraday levels aur trade rules yahan likhein..."></textarea>
+    <div class="card">
+      <h2>Top 9 High-Impact (2x वेटेज) Pulse</h2>
+      <div class="grid" id="pulse"></div>
     </div>
 
-    <div class="glass-card">
-      <div class="section-title">
-        <span>⚡ TOP 9 HIGH-IMPACT (2X WEIGHT) PULSE</span>
-        <span style="font-size:11px;color:#34d399;">LIVE SYNCED</span>
+    <div class="card">
+      <h2>Prediction Accuracy Calendar</h2>
+      <div class="stats">
+        <div><b id="winRate">–</b><span>Win rate</span></div>
+        <div><b id="streak">–</b><span>Streak</span></div>
+        <div><b id="hitMiss">–</b><span>HIT / MISS</span></div>
       </div>
-      <div class="pulse-grid" id="homePulseGrid"></div>
+      <div class="cal" id="cal"></div>
+      <p class="note" style="margin:10px 0 0">रोज़ की पहली भविष्यवाणी लॉक होती है और 3:30 PM (IST) के बाद Nifty की असली चाल से मिलाई जाती है। किसी दिन पर टैप करके HIT/MISS खुद बदल सकते हैं।</p>
+    </div>
+
+    <div class="card">
+      <h2>Daily Trade Plan Journal (ऑटो-सेव)</h2>
+      <textarea id="journal" placeholder="आज के सपोर्ट / रेज़िस्टेंस लेवल्स और नियम यहाँ लिखें…"></textarea>
     </div>
   </section>
 
-  <!-- PAGE 2: GAMINI (32) VIEW -->
-  <section class="view-section" id="view-gamini">
-    <div class="glass-card gold-rim" style="padding:12px 14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <strong style="font-size:14px;color:var(--gold-light);" id="gaminiVerdictMini">ALL RESULT: SYNCING...</strong>
-        <span style="font-size:12px;font-weight:700;color:#cbd5e1;" id="gaminiCountMini">--</span>
-      </div>
+  <!-- GAMINI -->
+  <section class="tab" id="tab-gamini">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search इंडिकेटर / टिकर">
+      <select id="cat"><option value="">सभी कैटेगरी</option></select>
     </div>
-
-    <input type="search" class="search-bar" id="gaminiSearchInput" placeholder="🔍 Search 32 points, tickers, sources (e.g., Crude, IT, VIX, Nifty, Gold)...">
-
-    <div class="filter-pills" id="gaminiCategoryPills"></div>
-
-    <div class="cards-grid" id="gaminiCardsGrid"></div>
+    <table class="tbl">
+      <thead><tr><th>#</th><th>इंडिकेटर</th><th class="hide-sm">कैटेगरी</th><th class="r">वेटेज</th><th class="r">कीमत</th><th class="r">बदलाव</th><th>🔒</th></tr></thead>
+      <tbody id="gBody"></tbody>
+    </table>
   </section>
 
-  <!-- PAGE 3: SUNNY (NIFTY 50 + BANK NIFTY) -->
-  <section class="view-section" id="view-sunny">
-    <div class="glass-card gold-rim">
-      <div class="section-title">
-        <span>☀️ SUNNY LIVE INDEX BREADTH &amp; VIX</span>
-        <span style="font-size:11px;color:#34d399;">64 LIVE STOCKS</span>
-      </div>
-      <div class="verdict-main-text" id="sunnyGrandVerdict" style="font-size:19px;">GRAND TOTAL: SYNCING...</div>
-      <div class="score-subline" id="sunnyGrandSubline">Fetching live prices for all 64 stocks...</div>
-
-      <div class="vix-gauge-card">
-        <div class="vix-header">
-          <div>
-            <div style="font-size:11px;font-weight:800;color:var(--gold-light);">⚡ LIVE INDIA VIX (FEAR GAUGE)</div>
-            <div style="font-size:11.5px;color:#cbd5e1;" id="vixAdviceText">Monitoring volatility...</div>
-          </div>
-          <div class="vix-val" id="vixLiveVal">--</div>
-        </div>
-        <div class="vix-bar">
-          <div class="vix-marker" id="vixMarkerPos" style="left:50%;"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;font-weight:700;">
-          <span>10 (Calm)</span>
-          <span>15 (Alert)</span>
-          <span>22+ (Panic)</span>
-        </div>
-      </div>
+  <!-- SUNNY -->
+  <section class="tab" id="tab-sunny">
+    <div class="card">
+      <h2>India VIX Fear Gauge</h2>
+      <div class="gauge"><div class="big num" id="vixVal">–</div><div><div id="vixLbl" style="font-weight:700">–</div><div class="sub" id="vixChg">–</div></div></div>
     </div>
-
-    <div class="glass-card">
-      <div class="section-title">
-        <span>📈 NIFTY 50 STOCKS (ALL 50 LIVE)</span>
-        <span style="font-size:11px;color:#34d399;" id="n50IndexHeader">NIFTY 50</span>
-      </div>
-      <input type="search" class="search-bar" id="n50SearchInput" placeholder="🔍 Filter Nifty 50 stocks (e.g., Reliance, TCS, HDFC, SBI)...">
-      <div class="stocks-grid" id="n50StocksGrid"></div>
-
-      <div class="index-result-box" id="n50ResultBox">
-        <div class="index-result-title">📊 NIFTY 50 TOTAL RESULT</div>
-        <div class="index-result-main" id="n50ResultText">Calculating...</div>
-      </div>
-    </div>
-
-    <div class="glass-card">
-      <div class="section-title">
-        <span>🏦 BANK NIFTY STOCKS (ALL 14 LIVE)</span>
-        <span style="font-size:11px;color:#34d399;" id="bnIndexHeader">BANK NIFTY</span>
-      </div>
-      <div class="stocks-grid" id="bnStocksGrid"></div>
-
-      <div class="index-result-box" id="bnResultBox">
-        <div class="index-result-title">🏦 BANK NIFTY TOTAL RESULT</div>
-        <div class="index-result-main" id="bnResultText">Calculating...</div>
-      </div>
-    </div>
-
-    <div class="glass-card gold-rim">
-      <div class="section-title">
-        <span>👑 GRAND COMBINED RESULT + INDIA VIX</span>
-      </div>
-      <div style="font-size:14px;font-weight:800;color:#ffffff;margin-bottom:6px;" id="sunnyBottomGrandMain">
-        Syncing combined breadth...
-      </div>
-      <div style="font-size:12.5px;color:#fde68a;font-weight:700;" id="sunnyBottomVixLine">
-        Live VIX &amp; breadth analysis synced automatically.
-      </div>
-    </div>
+    <div class="card"><h2>Nifty 50 (सभी 50 स्टॉक्स) <span class="note" id="advDec"></span></h2><div class="grid" id="n50"></div></div>
+    <div class="card"><h2>Bank Nifty (सभी 14 बैंक स्टॉक्स)</h2><div class="grid" id="bn"></div></div>
   </section>
-
 </main>
 
-<div class="toast" id="toastMsg"></div>
+<nav class="tabs">
+  <button class="active" data-tab="home">🏠 Home</button>
+  <button data-tab="gamini">⚡ Gamini (32)</button>
+  <button data-tab="sunny">☀️ Sunny (N50)</button>
+</nav>
+<div class="toast" id="toast"></div>
 
 <script>
-(function () {
-  "use strict";
+"use strict";
+/* ---------- डेटा ---------- */
+// [नाम, कैटेगरी, वेटेज, टिकर, inverse(1 = बढ़ना bearish), scale%]
+const IND=[
+["Nifty 50 / GIFT Trend","Global",2,"^NSEI",0,1],
+["US S&P 500 Index","Global",1,"^GSPC",0,1],
+["US Nasdaq Composite","Global",1,"^IXIC",0,1.3],
+["Japan Nikkei 225 (Asia)","Global",1,"^N225",0,1.2],
+["US 10-Year Treasury Yield","Macro/Yields",2,"^TNX",1,2.5],
+["Nifty Heavyweight Flow (HDFC Bank)","FII/DII",2,"HDFCBANK.NS",0,1.5],
+["ICICI & Axis Institutional Trend","FII/DII",1,"ICICIBANK.NS",0,1.5],
+["Brent Crude Oil ($/bbl)","Commodities",2,"BZ=F",1,2],
+["USD / INR Rupee Exchange Rate","Commodities",2,"INR=X",1,0.4],
+["US Dollar Index (DXY)","Global",1,"DX-Y.NYB",1,0.5],
+["Comex Gold Futures ($/oz)","Commodities",1,"GC=F",0,1],
+["BSE Sensex 30 Live Trend","Domestic",2,"^BSESN",0,1],
+["India VIX Volatility Index","Technicals/VIX",2,"^INDIAVIX",1,5],
+["Bank Nifty Index Trend","Technicals/VIX",2,"^NSEBANK",0,1.2],
+["Hang Seng / China Proxy","Macro/Yields",2,"^HSI",0,1.5],
+["Nifty IT Sector Index","Domestic",1,"^CNXIT",0,1.3],
+["PSU Bank Leader (SBI)","Domestic",1,"SBIN.NS",0,1.5],
+["Nifty Metal Sector Index","Domestic",1,"^CNXMETAL",0,1.5],
+["Nifty Auto Sector Index","Domestic",1,"^CNXAUTO",0,1.3],
+["Energy & Oil Leader (Reliance)","Domestic",1,"RELIANCE.NS",0,1.3],
+["US 30-Year Bond Yield","Macro/Yields",1,"^TYX",1,2.5],
+["WTI Crude Oil Futures","News/BBK",1,"CL=F",1,2],
+["FTSE 100 European Market","News/BBK",1,"^FTSE",0,1],
+["Nifty Midcap 100 Breadth","Domestic",1,"^NSEMDCP50",0,1.3],
+["German DAX European Cue","News/BBK",1,"^GDAXI",0,1],
+["Nifty Pharma Defensive Index","News/BBK",1,"^CNXPHARMA",0,1.2],
+["Nifty FMCG Consumption Index","Domestic",1,"^CNXFMCG",0,1],
+["Infra & Capex Leader (L&T)","Domestic",1,"LT.NS",0,1.5],
+["US VIX (CBOE Volatility)","Technicals/VIX",1,"^VIX",1,6],
+["IT Bellwether (TCS Live)","Technicals/VIX",1,"TCS.NS",0,1.3],
+["Telecom Heavyweight (Bharti Airtel)","FII/DII",1,"BHARTIARTL.NS",0,1.5],
+["Comex Silver Industrial Metal","Macro/Yields",1,"SI=F",0,2]
+];
+const N50=[["Reliance Industries","RELIANCE"],["TCS","TCS"],["HDFC Bank","HDFCBANK"],["ICICI Bank","ICICIBANK"],["Infosys","INFY"],["Bharti Airtel","BHARTIARTL"],["State Bank of India","SBIN"],["Larsen & Toubro","LT"],["ITC","ITC"],["Hindustan Unilever","HINDUNILVR"],["Bajaj Finance","BAJFINANCE"],["Sun Pharma","SUNPHARMA"],["Mahindra & Mahindra","M&M"],["HCL Technologies","HCLTECH"],["Maruti Suzuki","MARUTI"],["Kotak Mahindra Bank","KOTAKBANK"],["Titan Company","TITAN"],["Axis Bank","AXISBANK"],["UltraTech Cement","ULTRACEMCO"],["Trent","TRENT"],["Adani Ports & SEZ","ADANIPORTS"],["NTPC","NTPC"],["ONGC","ONGC"],["Tata Motors PV","TMPV"],["Tata Steel","TATASTEEL"],["JSW Steel","JSWSTEEL"],["Power Grid Corp","POWERGRID"],["Bajaj Finserv","BAJAJFINSV"],["Asian Paints","ASIANPAINT"],["Coal India","COALINDIA"],["Hindalco Industries","HINDALCO"],["Adani Enterprises","ADANIENT"],["Wipro","WIPRO"],["Tech Mahindra","TECHM"],["Cipla","CIPLA"],["Dr. Reddy's Labs","DRREDDY"],["Apollo Hospitals","APOLLOHOSP"],["Eicher Motors","EICHERMOT"],["Hero MotoCorp","HEROMOTOCO"],["Grasim Industries","GRASIM"],["Nestle India","NESTLEIND"],["Britannia Industries","BRITANNIA"],["Tata Consumer","TATACONSUM"],["SBI Life Insurance","SBILIFE"],["HDFC Life Insurance","HDFCLIFE"],["IndusInd Bank","INDUSINDBK"],["BPCL","BPCL"],["Shriram Finance","SHRIRAMFIN"],["Bharat Electronics (BEL)","BEL"],["Divi's Laboratories","DIVISLAB"]];
+const BN=[["HDFC Bank","HDFCBANK"],["ICICI Bank","ICICIBANK"],["State Bank of India","SBIN"],["Kotak Mahindra Bank","KOTAKBANK"],["Axis Bank","AXISBANK"],["IndusInd Bank","INDUSINDBK"],["Bank of Baroda","BANKBARODA"],["Punjab National Bank","PNB"],["Canara Bank","CANBK"],["Federal Bank","FEDERALBNK"],["IDFC First Bank","IDFCFIRSTB"],["AU Small Finance Bank","AUBANK"],["Union Bank of India","UNIONBANK"],["Indian Bank","INDIANB"]];
 
-  /* =========================================================================
-     1. DYNAMIC LIVE DATE & TIME HELPERS
-     ========================================================================= */
-  function getTodayISO() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
+/* ---------- हेल्पर ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=(v,d=2)=>v==null?"–":Number(v).toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=v=>v>0.005?"up":v<-0.005?"dn":"fl";
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2200)}
+function istNow(){const d=new Date();return new Date(d.getTime()+(330+d.getTimezoneOffset())*60000)}
+function istDate(d=istNow()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+/* ---------- डेटा फ़ेच (multi-proxy failover) ---------- */
+const store=LS.get("bbk_quotes",{});   // symbol -> {p,c,t}
+const locked=LS.get("bbk_locks",{});   // symbol -> true
+let auto=LS.get("bbk_auto",true);
+const YH=s=>"https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(s)+"?interval=1d&range=1d";
+let WORKER=LS.get("bbk_worker","");
+const ROUTES=[
+  u=>WORKER?WORKER.replace(/\/+$/,"")+"/?url="+encodeURIComponent(u):null,
+  u=>u,
+  u=>"https://corsproxy.io/?"+encodeURIComponent(u),
+  u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),
+  u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),
+  u=>"https://thingproxy.freeboard.io/fetch/"+u,
+  u=>"https://cors.eu.org/"+u
+];
+let routeOrder=ROUTES.map((_,i)=>i);
+async function timedFetch(url,ms=7000){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(url,{signal:ac.signal,cache:"no-store"});if(!r.ok)throw new Error(r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+async function getQuote(sym){
+  const base=YH(sym);
+  for(const i of routeOrder){
+    try{
+      const url=ROUTES[i](base);if(!url)continue;
+      const j=await timedFetch(url);
+      const m=j.chart.result[0].meta;
+      const p=m.regularMarketPrice, prev=m.chartPreviousClose??m.previousClose;
+      if(p==null||!prev)throw new Error("no data");
+      if(routeOrder[0]!==i){routeOrder=[i,...routeOrder.filter(x=>x!==i)]}
+      return {p,c:(p-prev)/prev*100,t:Date.now()};
+    }catch(e){/* अगला route */}
   }
-
-  function formatDisplayDate(dateObj) {
-    return dateObj.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-  }
-
-  const TODAY_STR = getTodayISO();
-  const nowInit = new Date();
-  let calYear = nowInit.getFullYear();
-  let calMonth = nowInit.getMonth();
-  let selectedDateStr = TODAY_STR;
-
-  /* =========================================================================
-     2. ALL 32 GAMINI INDICATORS — EVERY SINGLE ONE MAPPED TO LIVE TICKER
-     invert: true means if ticker goes UP (like VIX, Crude, US10Y, USD/INR, DXY), market sentiment is DOWN
-     ========================================================================= */
-  const GAMINI_POINTS = [
-    { id: 1, cat: "Global", weight: 2, title: "Nifty 50 / GIFT Trend", state: "down", ticker: "^NSEI", invert: false,
-      source: "NSE / Yahoo Live", data: "Syncing live Nifty 50 spot trend..." },
-    { id: 2, cat: "Global", weight: 1, title: "US S&P 500 Index", state: "down", ticker: "^GSPC", invert: false,
-      source: "NYSE / S&P Live", data: "Syncing live S&P 500 performance..." },
-    { id: 3, cat: "Global", weight: 1, title: "US Nasdaq Composite", state: "up", ticker: "^IXIC", invert: false,
-      source: "Nasdaq Live", data: "Syncing live Nasdaq tech index..." },
-    { id: 4, cat: "Global", weight: 1, title: "Japan Nikkei 225 (Asia)", state: "up", ticker: "^N225", invert: false,
-      source: "Tokyo Stock Exchange", data: "Syncing live Nikkei 225 Asian cue..." },
-    { id: 5, cat: "Macro/Yields", weight: 2, title: "US 10-Year Treasury Yield", state: "down", ticker: "^TNX", invert: true,
-      source: "US Treasury Live", data: "Syncing live US 10Y bond yield (higher yield = bearish EM)..." },
-    { id: 6, cat: "FII/DII", weight: 2, title: "Nifty Heavyweight Flow (HDFC/Reliance)", state: "up", ticker: "HDFCBANK.NS", invert: false,
-      source: "NSE Institutional Proxy", data: "Syncing live HDFC Bank institutional flow indicator..." },
-    { id: 7, cat: "FII/DII", weight: 1, title: "ICICI & Axis Institutional Trend", state: "down", ticker: "ICICIBANK.NS", invert: false,
-      source: "NSE Institutional Proxy", data: "Syncing live ICICI Bank institutional trend..." },
-    { id: 8, cat: "Commodities", weight: 2, title: "Brent Crude Oil ($/bbl)", state: "down", ticker: "BZ=F", invert: true,
-      source: "ICE Brent Live", data: "Syncing live Brent Crude price (spike = bearish India)..." },
-    { id: 9, cat: "Commodities", weight: 2, title: "USD / INR Rupee Exchange Rate", state: "down", ticker: "INR=X", invert: true,
-      source: "FX Interbank Live", data: "Syncing live USD/INR rate (Rupee fall = bearish)..." },
-    { id: 10, cat: "Global", weight: 1, title: "US Dollar Index (DXY)", state: "down", ticker: "DX-Y.NYB", invert: true,
-      source: "ICE DXY Live", data: "Syncing live US Dollar Index strength..." },
-    { id: 11, cat: "Commodities", weight: 1, title: "Comex Gold Futures ($/oz)", state: "down", ticker: "GC=F", invert: true,
-      source: "COMEX Live", data: "Syncing live Gold safe-haven flow..." },
-    { id: 12, cat: "Domestic", weight: 2, title: "BSE Sensex 30 Live Trend", state: "down", ticker: "^BSESN", invert: false,
-      source: "BSE India Live", data: "Syncing live BSE Sensex 30 index..." },
-    { id: 13, cat: "Technicals/VIX", weight: 2, title: "India VIX Volatility Index", state: "down", ticker: "^INDIAVIX", invert: true,
-      source: "NSE India VIX Live", data: "Syncing live India VIX fear gauge..." },
-    { id: 14, cat: "Technicals/VIX", weight: 2, title: "Bank Nifty Index Trend", state: "down", ticker: "^NSEBANK", invert: false,
-      source: "NSE Bank Nifty Live", data: "Syncing live Bank Nifty index momentum..." },
-    { id: 15, cat: "Macro/Yields", weight: 2, title: "Hang Seng / China Proxy", state: "down", ticker: "^HSI", invert: false,
-      source: "HKEX Live", data: "Syncing live Hang Seng Asian sentiment..." },
-    { id: 16, cat: "Domestic", weight: 1, title: "Nifty IT Sector Index", state: "down", ticker: "^CNXIT", invert: false,
-      source: "NSE IT Live", data: "Syncing live Nifty IT index..." },
-    { id: 17, cat: "Domestic", weight: 1, title: "PSU Bank Leader (SBI)", state: "down", ticker: "SBIN.NS", invert: false,
-      source: "NSE Live", data: "Syncing live SBI & PSU banking trend..." },
-    { id: 18, cat: "Domestic", weight: 1, title: "Nifty Metal Sector Index", state: "down", ticker: "^CNXMETAL", invert: false,
-      source: "NSE Metal Live", data: "Syncing live Nifty Metal index..." },
-    { id: 19, cat: "Domestic", weight: 1, title: "Nifty Auto Sector Index", state: "down", ticker: "^CNXAUTO", invert: false,
-      source: "NSE Auto Live", data: "Syncing live Nifty Auto index..." },
-    { id: 20, cat: "Domestic", weight: 1, title: "Energy & Oil Leader (Reliance)", state: "down", ticker: "RELIANCE.NS", invert: false,
-      source: "NSE Live", data: "Syncing live Reliance Industries price..." },
-    { id: 21, cat: "Macro/Yields", weight: 1, title: "US 30-Year Bond Yield", state: "down", ticker: "^TYX", invert: true,
-      source: "US Treasury Live", data: "Syncing live US 30Y long-term yield..." },
-    { id: 22, cat: "News/BBK", weight: 1, title: "WTI Crude Oil Futures", state: "down", ticker: "CL=F", invert: true,
-      source: "NYMEX Live", data: "Syncing live WTI Crude oil trend..." },
-    { id: 23, cat: "News/BBK", weight: 1, title: "FTSE 100 European Market", state: "down", ticker: "^FTSE", invert: false,
-      source: "LSE Live", data: "Syncing live European FTSE 100 cue..." },
-    { id: 24, cat: "Domestic", weight: 1, title: "Nifty Midcap 100 Breadth", state: "up", ticker: "^NSEMDCP50", invert: false,
-      source: "NSE Midcap Live", data: "Syncing live Midcap market breadth..." },
-    { id: 25, cat: "News/BBK", weight: 1, title: "German DAX European Cue", state: "up", ticker: "^GDAXI", invert: false,
-      source: "XETRA Live", data: "Syncing live German DAX performance..." },
-    { id: 26, cat: "News/BBK", weight: 1, title: "Nifty Pharma Defensive Index", state: "down", ticker: "^CNXPHARMA", invert: false,
-      source: "NSE Pharma Live", data: "Syncing live Nifty Pharma index..." },
-    { id: 27, cat: "Domestic", weight: 1, title: "Nifty FMCG Consumption Index", state: "up", ticker: "^CNXFMCG", invert: false,
-      source: "NSE FMCG Live", data: "Syncing live Nifty FMCG index..." },
-    { id: 28, cat: "Domestic", weight: 1, title: "Infra & Capex Leader (L&T)", state: "up", ticker: "LT.NS", invert: false,
-      source: "NSE Live", data: "Syncing live Larsen & Toubro infra trend..." },
-    { id: 29, cat: "Technicals/VIX", weight: 1, title: "US VIX (CBOE Volatility)", state: "down", ticker: "^VIX", invert: true,
-      source: "CBOE Live", data: "Syncing live US CBOE VIX fear index..." },
-    { id: 30, cat: "Technicals/VIX", weight: 1, title: "IT Bellwether (TCS Live)", state: "down", ticker: "TCS.NS", invert: false,
-      source: "NSE Live", data: "Syncing live TCS intraday price..." },
-    { id: 31, cat: "FII/DII", weight: 1, title: "Telecom Heavyweight (Bharti Airtel)", state: "down", ticker: "BHARTIARTL.NS", invert: false,
-      source: "NSE Live", data: "Syncing live Bharti Airtel trend..." },
-    { id: 32, cat: "Macro/Yields", weight: 1, title: "Comex Silver Industrial Metal", state: "up", ticker: "SI=F", invert: false,
-      source: "COMEX Live", data: "Syncing live Silver industrial demand..." }
-  ];
-
-  /* =========================================================================
-     3. SUNNY PAGE DATA: NIFTY 50 (50 STOCKS) & BANK NIFTY (14 STOCKS)
-     ========================================================================= */
-  const NIFTY50_STOCKS = [
-    { sym: "RELIANCE.NS", name: "Reliance Industries", sector: "Energy", ltp: 1308.50, chg: -0.78 },
-    { sym: "TCS.NS", name: "TCS", sector: "IT", ltp: 2518.50, chg: -3.95 },
-    { sym: "HDFCBANK.NS", name: "HDFC Bank", sector: "Banking", ltp: 1712.40, chg: -1.50 },
-    { sym: "ICICIBANK.NS", name: "ICICI Bank", sector: "Banking", ltp: 1294.80, chg: -1.12 },
-    { sym: "INFY.NS", name: "Infosys", sector: "IT", ltp: 1150.50, chg: -2.30 },
-    { sym: "BHARTIARTL.NS", name: "Bharti Airtel", sector: "Telecom", ltp: 1632.00, chg: -1.48 },
-    { sym: "SBIN.NS", name: "State Bank of India", sector: "PSU Bank", ltp: 1138.00, chg: -2.00 },
-    { sym: "LT.NS", name: "Larsen & Toubro", sector: "Infra", ltp: 3648.20, chg: -0.85 },
-    { sym: "ITC.NS", name: "ITC Ltd", sector: "FMCG", ltp: 476.80, chg: 0.42 },
-    { sym: "HINDUNILVR.NS", name: "Hindustan Unilever", sector: "FMCG", ltp: 2465.00, chg: 0.35 },
-    { sym: "BAJFINANCE.NS", name: "Bajaj Finance", sector: "NBFC", ltp: 7140.00, chg: -1.18 },
-    { sym: "SUNPHARMA.NS", name: "Sun Pharma", sector: "Pharma", ltp: 1812.00, chg: 0.68 },
-    { sym: "M&M.NS", name: "Mahindra & Mahindra", sector: "Auto", ltp: 2984.50, chg: -0.92 },
-    { sym: "HCLTECH.NS", name: "HCL Technologies", sector: "IT", ltp: 1397.00, chg: -2.80 },
-    { sym: "MARUTI.NS", name: "Maruti Suzuki", sector: "Auto", ltp: 11420.00, chg: -1.10 },
-    { sym: "KOTAKBANK.NS", name: "Kotak Mahindra Bank", sector: "Banking", ltp: 1785.60, chg: -0.68 },
-    { sym: "TITAN.NS", name: "Titan Company", sector: "Consumer", ltp: 3340.20, chg: -2.42 },
-    { sym: "AXISBANK.NS", name: "Axis Bank", sector: "Banking", ltp: 1164.30, chg: -1.05 },
-    { sym: "ULTRACEMCO.NS", name: "UltraTech Cement", sector: "Cement", ltp: 11280.00, chg: -0.62 },
-    { sym: "TRENT.NS", name: "Trent Ltd", sector: "Retail", ltp: 3341.00, chg: 3.51 },
-    { sym: "ADANIPORTS.NS", name: "Adani Ports & SEZ", sector: "Ports", ltp: 1903.00, chg: 1.90 },
-    { sym: "NTPC.NS", name: "NTPC Ltd", sector: "Power", ltp: 368.90, chg: -0.54 },
-    { sym: "ONGC.NS", name: "ONGC", sector: "Oil & Gas", ltp: 268.40, chg: 1.15 },
-    { sym: "TATAMOTORS.NS", name: "Tata Motors PV", sector: "Auto", ltp: 786.50, chg: -1.42 },
-    { sym: "TATASTEEL.NS", name: "Tata Steel", sector: "Metals", ltp: 161.15, chg: -1.26 },
-    { sym: "JSWSTEEL.NS", name: "JSW Steel", sector: "Metals", ltp: 1319.00, chg: -1.49 },
-    { sym: "POWERGRID.NS", name: "Power Grid Corp", sector: "Power", ltp: 318.20, chg: -0.45 },
-    { sym: "BAJAJFINSV.NS", name: "Bajaj Finserv", sector: "Finance", ltp: 1695.00, chg: -0.90 },
-    { sym: "ASIANPAINT.NS", name: "Asian Paints", sector: "Consumer", ltp: 2490.00, chg: -1.35 },
-    { sym: "COALINDIA.NS", name: "Coal India", sector: "Mining", ltp: 428.50, chg: 0.48 },
-    { sym: "HINDALCO.NS", name: "Hindalco Industries", sector: "Metals", ltp: 921.60, chg: 1.24 },
-    { sym: "ADANIENT.NS", name: "Adani Enterprises", sector: "Conglom.", ltp: 2480.00, chg: -1.15 },
-    { sym: "WIPRO.NS", name: "Wipro Ltd", sector: "IT", ltp: 286.40, chg: -1.95 },
-    { sym: "TECHM.NS", name: "Tech Mahindra", sector: "IT", ltp: 1582.40, chg: -2.15 },
-    { sym: "CIPLA.NS", name: "Cipla Ltd", sector: "Pharma", ltp: 1510.20, chg: 0.44 },
-    { sym: "DRREDDY.NS", name: "Dr. Reddy's Labs", sector: "Pharma", ltp: 1265.00, chg: 0.52 },
-    { sym: "APOLLOHOSP.NS", name: "Apollo Hospitals", sector: "Healthcare", ltp: 6940.00, chg: 0.62 },
-    { sym: "EICHERMOT.NS", name: "Eicher Motors", sector: "Auto", ltp: 4890.00, chg: -0.64 },
-    { sym: "HEROMOTOCO.NS", name: "Hero MotoCorp", sector: "Auto", ltp: 4615.00, chg: -0.82 },
-    { sym: "GRASIM.NS", name: "Grasim Industries", sector: "Cement", ltp: 2615.00, chg: -0.72 },
-    { sym: "NESTLEIND.NS", name: "Nestle India", sector: "FMCG", ltp: 2295.00, chg: 0.28 },
-    { sym: "BRITANNIA.NS", name: "Britannia Industries", sector: "FMCG", ltp: 5140.00, chg: -0.38 },
-    { sym: "TATACONSUM.NS", name: "Tata Consumer", sector: "FMCG", ltp: 985.40, chg: -0.76 },
-    { sym: "SBILIFE.NS", name: "SBI Life Insurance", sector: "Insurance", ltp: 1518.00, chg: -0.84 },
-    { sym: "HDFCLIFE.NS", name: "HDFC Life Insurance", sector: "Insurance", ltp: 642.00, chg: -0.92 },
-    { sym: "INDUSINDBK.NS", name: "IndusInd Bank", sector: "Banking", ltp: 1024.50, chg: -1.35 },
-    { sym: "BPCL.NS", name: "BPCL", sector: "Oil & Gas", ltp: 294.60, chg: -1.65 },
-    { sym: "SHRIRAMFIN.NS", name: "Shriram Finance", sector: "NBFC", ltp: 3045.00, chg: -0.95 },
-    { sym: "BEL.NS", name: "Bharat Electronics", sector: "Defence", ltp: 312.40, chg: 0.58 },
-    { sym: "DIVISLAB.NS", name: "Divi's Laboratories", sector: "Pharma", ltp: 5890.00, chg: -0.48 }
-  ];
-
-  const BANKNIFTY_STOCKS = [
-    { sym: "HDFCBANK.NS", name: "HDFC Bank", type: "Private", ltp: 1712.40, chg: -1.50 },
-    { sym: "ICICIBANK.NS", name: "ICICI Bank", type: "Private", ltp: 1294.80, chg: -1.12 },
-    { sym: "SBIN.NS", name: "State Bank of India", type: "PSU", ltp: 1138.00, chg: -2.00 },
-    { sym: "KOTAKBANK.NS", name: "Kotak Mahindra Bank", type: "Private", ltp: 1785.60, chg: -0.68 },
-    { sym: "AXISBANK.NS", name: "Axis Bank", type: "Private", ltp: 1164.30, chg: -1.05 },
-    { sym: "INDUSINDBK.NS", name: "IndusInd Bank", type: "Private", ltp: 1024.50, chg: -1.35 },
-    { sym: "BANKBARODA.NS", name: "Bank of Baroda", type: "PSU", ltp: 248.60, chg: -1.18 },
-    { sym: "PNB.NS", name: "Punjab National Bank", type: "PSU", ltp: 104.20, chg: -1.42 },
-    { sym: "CANBK.NS", name: "Canara Bank", type: "PSU", ltp: 102.80, chg: -1.49 },
-    { sym: "FEDERALBNK.NS", name: "Federal Bank", type: "Private", ltp: 204.50, chg: 0.65 },
-    { sym: "IDFCFIRSTB.NS", name: "IDFC First Bank", type: "Private", ltp: 64.80, chg: -0.88 },
-    { sym: "AUBANK.NS", name: "AU Small Finance Bank", type: "Private", ltp: 618.90, chg: 0.42 },
-    { sym: "UNIONBANK.NS", name: "Union Bank of India", type: "PSU", ltp: 121.40, chg: -2.22 },
-    { sym: "INDIANB.NS", name: "Indian Bank", type: "PSU", ltp: 542.30, chg: 0.38 }
-  ];
-
-  /* =========================================================================
-     4. STATE & STORAGE
-     ========================================================================= */
-  const LS_GAMINI = "bbk_gamini_states_v4";
-  const LS_LOCKED = "bbk_gamini_locked_v4";
-  const LS_SUNNY = "bbk_sunny_states_v4";
-  const LS_JOURNAL = "bbk_trade_journal_v1";
-  const LS_ACCURACY = "bbk_accuracy_log_v2";
-
-  let gaminiStates = {};
-  let userLocked = {};
-  let sunnyStates = {};
-  let accuracyLogs = {};
-  let liveQuoteCache = {};
-
-  let activeCategory = "All 32";
-  let gaminiSearch = "";
-  let n50Search = "";
-  let autoEnabled = true;
-  let countdown = 10;
-  let isFetching = false;
-  let vixValue = 16.19;
-  let vixChange = 2.65;
-  let batchCursor = 0;
-
-  function loadAllState() {
-    document.getElementById("todayDateDisplay").textContent = formatDisplayDate(new Date());
-    try {
-      const savedG = JSON.parse(localStorage.getItem(LS_GAMINI) || "{}");
-      const savedL = JSON.parse(localStorage.getItem(LS_LOCKED) || "{}");
-      const savedS = JSON.parse(localStorage.getItem(LS_SUNNY) || "{}");
-      const savedA = JSON.parse(localStorage.getItem(LS_ACCURACY) || "null");
-
-      userLocked = savedL;
-      GAMINI_POINTS.forEach(p => { gaminiStates[p.id] = savedG[p.id] || p.state; });
-      NIFTY50_STOCKS.forEach(s => { sunnyStates["n50_" + s.sym] = savedS["n50_" + s.sym] || (s.chg >= 0 ? "up" : "down"); });
-      BANKNIFTY_STOCKS.forEach(s => { sunnyStates["bn_" + s.sym] = savedS["bn_" + s.sym] || (s.chg >= 0 ? "up" : "down"); });
-
-      accuracyLogs = (savedA && Object.keys(savedA).length > 0) ? savedA : getDefaultAccuracyLogs();
-      const jEl = document.getElementById("tradeJournalArea");
-      const savedJ = localStorage.getItem(LS_JOURNAL);
-      jEl.value = savedJ !== null ? savedJ : "Nifty Support: 25,540 / 25,340 | Resistance: 25,850 / 26,000\nRule: Follow 2x weighted breadth + India VIX confirmation before entry.";
-    } catch (e) {
-      GAMINI_POINTS.forEach(p => { gaminiStates[p.id] = p.state; });
-      NIFTY50_STOCKS.forEach(s => { sunnyStates["n50_" + s.sym] = s.chg >= 0 ? "up" : "down"; });
-      BANKNIFTY_STOCKS.forEach(s => { sunnyStates["bn_" + s.sym] = s.chg >= 0 ? "up" : "down"; });
-      accuracyLogs = getDefaultAccuracyLogs();
-    }
-  }
-
-  function getDefaultAccuracyLogs() {
-    return {
-      "2026-11-30": { pred: "STRONG DOWN ▼ (76% Bearish)", actual: "Nifty dropped -195 pts", status: "hit", note: "2x weight indicators worked accurately." },
-      "2026-12-01": { pred: "STRONG DOWN ▼ (79% Bearish)", actual: "Nifty closed -235 pts lower", status: "hit", note: "GIFT Nifty & VIX warned early." },
-      "2026-12-02": { pred: "STRONG DOWN ▼ (78% Bearish)", actual: "Nifty 25,650 (-0.94%), Sensex -900 pts", status: "hit", note: "High-impact bearish breadth held." }
-    };
-  }
-
-  function saveGamini() {
-    try {
-      localStorage.setItem(LS_GAMINI, JSON.stringify(gaminiStates));
-      localStorage.setItem(LS_LOCKED, JSON.stringify(userLocked));
-    } catch (e) {}
-  }
-  function saveSunny() { try { localStorage.setItem(LS_SUNNY, JSON.stringify(sunnyStates)); } catch (e) {} }
-  function saveAccuracy() { try { localStorage.setItem(LS_ACCURACY, JSON.stringify(accuracyLogs)); } catch (e) {} }
-
-  /* =========================================================================
-     5. MULTI-PROXY FAILOVER ENGINE (NO SINGLE PROXY BLOCKING)
-     ========================================================================= */
-  const CORS_PROXIES = [
-    { name: "CorsProxy.io", build: (u) => `https://corsproxy.io/?${encodeURIComponent(u)}` },
-    { name: "CodeTabs", build: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` },
-    { name: "AllOrigins", build: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` }
-  ];
-  let activeProxyIdx = 0;
-
-  async function fetchYahooSymbol(sym) {
-    const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=2d`;
-    for (let attempt = 0; attempt < CORS_PROXIES.length; attempt++) {
-      const idx = (activeProxyIdx + attempt) % CORS_PROXIES.length;
-      const proxy = CORS_PROXIES[idx];
-      const controller = new AbortController();
-      const tid = setTimeout(() => controller.abort(), 4500);
-      try {
-        const res = await fetch(proxy.build(targetUrl), { signal: controller.signal });
-        clearTimeout(tid);
-        if (!res.ok) continue;
-        const json = await res.json();
-        const meta = json?.chart?.result?.[0]?.meta;
-        if (meta && typeof meta.regularMarketPrice === "number") {
-          activeProxyIdx = idx; // stick to working proxy
-          const price = meta.regularMarketPrice;
-          const prev = meta.chartPreviousClose || price;
-          const chgPct = prev ? ((price - prev) / prev) * 100 : 0;
-          liveQuoteCache[sym] = { price, chgPct, ts: Date.now() };
-          return liveQuoteCache[sym];
-        }
-      } catch (e) {
-        clearTimeout(tid);
-      }
-    }
-    return null;
-  }
-
-  function applyLiveQuotesToUI() {
-    // 1. Update all 32 Gamini Indicators
-    let liveMatchedCount = 0;
-    GAMINI_POINTS.forEach(p => {
-      const q = liveQuoteCache[p.ticker];
-      if (!q) return;
-      liveMatchedCount++;
-      const sign = q.chgPct >= 0 ? "+" : "";
-      const priceFmt = q.price >= 1000 ? q.price.toLocaleString("en-IN", { maximumFractionDigits: 2 }) : q.price.toFixed(2);
-      p.data = `LIVE: ${priceFmt} (${sign}${q.chgPct.toFixed(2)}%) • Auto-synced from ${p.source}`;
-      p.isLive = true;
-
-      if (!userLocked[p.id]) {
-        const isTickerUp = q.chgPct >= 0;
-        gaminiStates[p.id] = p.invert ? (isTickerUp ? "down" : "up") : (isTickerUp ? "up" : "down");
-      }
-
-      if (p.ticker === "^INDIAVIX") {
-        vixValue = q.price;
-        vixChange = q.chgPct;
-      }
-    });
-
-    if (liveMatchedCount > 0) {
-      document.getElementById("liveCountTag").textContent = `${liveMatchedCount}/32 LIVE SYNCED`;
-      document.getElementById("proxyStatusBadge").textContent = `• ${CORS_PROXIES[activeProxyIdx].name} ✓`;
-      document.getElementById("proxyStatusBadge").style.color = "#34d399";
-    }
-
-    // 2. Update Nifty 50 (All 50)
-    NIFTY50_STOCKS.forEach(s => {
-      const q = liveQuoteCache[s.sym];
-      if (!q) return;
-      s.ltp = q.price;
-      s.chg = q.chgPct;
-      s.isLive = true;
-      sunnyStates["n50_" + s.sym] = q.chgPct >= 0 ? "up" : "down";
-    });
-
-    // 3. Update Bank Nifty (All 14)
-    BANKNIFTY_STOCKS.forEach(s => {
-      const q = liveQuoteCache[s.sym];
-      if (!q) return;
-      s.ltp = q.price;
-      s.chg = q.chgPct;
-      s.isLive = true;
-      sunnyStates["bn_" + s.sym] = q.chgPct >= 0 ? "up" : "down";
-    });
-
-    const niftyQ = liveQuoteCache["^NSEI"];
-    if (niftyQ) {
-      document.getElementById("n50IndexHeader").textContent =
-        `${niftyQ.price.toLocaleString("en-IN", { maximumFractionDigits: 2 })} (${niftyQ.chgPct >= 0 ? "+" : ""}${niftyQ.chgPct.toFixed(2)}%)`;
-    }
-    const bnQ = liveQuoteCache["^NSEBANK"];
-    if (bnQ) {
-      document.getElementById("bnIndexHeader").textContent =
-        `${bnQ.price.toLocaleString("en-IN", { maximumFractionDigits: 2 })} (${bnQ.chgPct >= 0 ? "+" : ""}${bnQ.chgPct.toFixed(2)}%)`;
-    }
-
-    saveGamini();
-    saveSunny();
-    calculateMasterVerdict();
-    renderGaminiCards();
-    renderSunnyPage();
-  }
-
-  function getUniqueAllSymbols() {
-    const set = new Set();
-    GAMINI_POINTS.forEach(p => { if (p.ticker) set.add(p.ticker); });
-    NIFTY50_STOCKS.forEach(s => set.add(s.sym));
-    BANKNIFTY_STOCKS.forEach(s => set.add(s.sym));
-    return Array.from(set);
-  }
-
-  async function syncBatchLive(fullSync = false) {
-    if (isFetching) return;
-    isFetching = true;
-    const timerEl = document.getElementById("liveTimerLabel");
-    if (timerEl) timerEl.textContent = "SYNCING...";
-
-    const allSyms = getUniqueAllSymbols(); // ~76 unique tickers total
-    let batch = [];
-
-    if (fullSync) {
-      batch = allSyms;
-    } else {
-      // Always refresh top macro tickers + rotating chunk of 18 stocks every 10s so all 76 stay live without rate limits
-      const priority = ["^NSEI", "^BSESN", "^NSEBANK", "^INDIAVIX", "BZ=F", "INR=X", "^TNX"];
-      const chunk = [];
-      for (let i = 0; i < 18; i++) {
-        chunk.push(allSyms[(batchCursor + i) % allSyms.length]);
-      }
-      batchCursor = (batchCursor + 18) % allSyms.length;
-      batch = Array.from(new Set([...priority, ...chunk]));
-    }
-
-    try {
-      // Run in parallel sub-groups of 10 for fast mobile performance
-      for (let i = 0; i < batch.length; i += 10) {
-        const slice = batch.slice(i, i + 10);
-        await Promise.all(slice.map(sym => fetchYahooSymbol(sym)));
-      }
-      applyLiveQuotesToUI();
-
-      const now = new Date();
-      const dateStr = formatDisplayDate(now);
-      const timeStr = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      document.getElementById("lastSyncTime").textContent = `${dateStr} • ${timeStr} IST`;
-    } finally {
-      isFetching = false;
-      countdown = 10;
-    }
-  }
-
-  /* =========================================================================
-     6. MASTER SCORE & UI RENDERERS
-     ========================================================================= */
-  function calculateMasterVerdict() {
-    let upEqual = 0, downEqual = 0, upWeighted = 0, downWeighted = 0;
-    GAMINI_POINTS.forEach(p => {
-      const st = gaminiStates[p.id] || p.state;
-      if (st === "up") { upEqual++; upWeighted += p.weight; }
-      else { downEqual++; downWeighted += p.weight; }
-    });
-
-    const totalW = upWeighted + downWeighted || 1;
-    const upPct = Math.round((upWeighted / totalW) * 100);
-    const downPct = 100 - upPct;
-
-    let label = "ALL RESULT: NEUTRAL / SIDEWAYS ⚖️";
-    let tone = "neutral";
-    let strategy = "🎯 <strong>STRATEGY:</strong> Iron Condor / Range-Bound Strangle — Wait for 15-min breakout confirmation.";
-
-    if (downPct >= 62) {
-      label = "ALL RESULT: STRONG DOWN ▼";
-      tone = "bearish";
-      strategy = "🎯 <strong>STRATEGY:</strong> Bear Call Credit Spread / Put Buying Focus — Avoid naked calls while breadth & macro remain bearish.";
-    } else if (downPct >= 53) {
-      label = "ALL RESULT: MODERATE DOWN ▼";
-      tone = "bearish";
-      strategy = "🎯 <strong>STRATEGY:</strong> Bear Put Spread / Sell on Rise near intraday resistance with strict SL.";
-    } else if (upPct >= 62) {
-      label = "ALL RESULT: STRONG UP ▲";
-      tone = "bullish";
-      strategy = "🎯 <strong>STRATEGY:</strong> Bull Put Credit Spread / Call Buying Focus — Buy on dips near VWAP support.";
-    } else if (upPct >= 53) {
-      label = "ALL RESULT: MODERATE UP ▲";
-      tone = "bullish";
-      strategy = "🎯 <strong>STRATEGY:</strong> Bull Call Spread / Selective Longs in outperforming sectors.";
-    }
-
-    const banner = document.getElementById("heroVerdictBanner");
-    banner.className = "verdict-banner " + (tone === "bearish" ? "" : tone);
-    document.getElementById("heroVerdictText").textContent = label;
-    document.getElementById("heroScoreSubline").textContent =
-      `Weighted: ${downWeighted} DOWN pts vs ${upWeighted} UP pts (${downPct >= upPct ? downPct + "% Bearish" : upPct + "% Bullish"}) • Equal: ${downEqual} DOWN / ${upEqual} UP`;
-    document.getElementById("heroProbUp").style.width = upPct + "%";
-    document.getElementById("heroProbDown").style.width = downPct + "%";
-    document.getElementById("heroUpPctLabel").textContent = `BULLISH: ${upPct}%`;
-    document.getElementById("heroDownPctLabel").textContent = `BEARISH: ${downPct}%`;
-    document.getElementById("strategySuggestBox").innerHTML = strategy;
-
-    document.getElementById("gaminiVerdictMini").textContent = label;
-    document.getElementById("gaminiCountMini").textContent =
-      `${downEqual} DOWN vs ${upEqual} UP • Weighted: ${downWeighted} vs ${upWeighted}`;
-
-    const predShort = `${label.replace("ALL RESULT: ", "")} (${downPct >= upPct ? downPct + "% Bearish" : upPct + "% Bullish"})`;
-    document.getElementById("todayPredLabel").textContent = label.replace("ALL RESULT: ", "");
-    if (!accuracyLogs[TODAY_STR]) {
-      accuracyLogs[TODAY_STR] = { pred: predShort, actual: "Live Session Tracking", status: "pending", note: "" };
-    } else {
-      accuracyLogs[TODAY_STR].pred = predShort;
-    }
-
-    renderHomePulse();
-  }
-
-  function renderHomePulse() {
-    const grid = document.getElementById("homePulseGrid");
-    const top9 = GAMINI_POINTS.filter(p => p.weight === 2);
-    grid.innerHTML = top9.map(p => {
-      const st = gaminiStates[p.id] || p.state;
-      const isUp = st === "up";
-      return `
-        <div class="pulse-item">
-          <div class="pulse-name">#${p.id} ${p.title}</div>
-          <div class="pulse-status ${isUp ? "up" : "down"}">${isUp ? "UP ▲ (Bullish)" : "DOWN ▼ (Bearish)"}</div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderAccuracyCalendar() {
-    const monthNames = [
-      "January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December"
-    ];
-    document.getElementById("calMonthTitle").textContent = `${monthNames[calMonth]} ${calYear}`;
-
-    let hits = 0, misses = 0, streak = 0;
-    Object.keys(accuracyLogs).sort().forEach(d => {
-      const item = accuracyLogs[d];
-      if (item.status === "hit") { hits++; streak++; }
-      else if (item.status === "miss") { misses++; streak = 0; }
-    });
-    const decided = hits + misses;
-    const winRate = decided > 0 ? Math.round((hits / decided) * 100) : 0;
-
-    document.getElementById("statWinRate").textContent = winRate + "%";
-    document.getElementById("statHits").textContent = hits;
-    document.getElementById("statMisses").textContent = misses;
-    document.getElementById("statStreak").textContent = streak + " 🔥";
-
-    const todayItem = accuracyLogs[TODAY_STR];
-    const todayStEl = document.getElementById("todayLoggedStatus");
-    if (todayItem && todayItem.status === "hit") { todayStEl.textContent = "Logged: ✅ SAHI"; todayStEl.style.color = "#34d399"; }
-    else if (todayItem && todayItem.status === "miss") { todayStEl.textContent = "Logged: ❌ GALAT"; todayStEl.style.color = "#f87171"; }
-    else if (todayItem && todayItem.status === "sideways") { todayStEl.textContent = "Logged: ➖ SIDEWAYS"; todayStEl.style.color = "#fbbf24"; }
-    else { todayStEl.textContent = "Mark Close Result:"; todayStEl.style.color = "#94a3b8"; }
-
-    const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    let html = weekdays.map(w => `<div class="cal-weekday">${w}</div>`).join("");
-
-    const firstDayJS = new Date(calYear, calMonth, 1).getDay();
-    const startOffset = (firstDayJS + 6) % 7;
-    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-
-    for (let i = 0; i < startOffset; i++) html += `<div class="cal-day empty"></div>`;
-
-    for (let day = 1; day <= daysInMonth; day++) {
-      const mStr = String(calMonth + 1).padStart(2, "0");
-      const dStr = String(day).padStart(2, "0");
-      const iso = `${calYear}-${mStr}-${dStr}`;
-      const log = accuracyLogs[iso];
-      const st = log ? log.status : "";
-      const isToday = iso === TODAY_STR;
-      const isSelected = iso === selectedDateStr;
-
-      let badge = st === "hit" ? "✓" : st === "miss" ? "✕" : st === "sideways" ? "~" : isToday ? "●" : "";
-      const cls = ["cal-day", st, isToday ? "today" : "", isSelected ? "selected" : ""].filter(Boolean).join(" ");
-
-      html += `
-        <button type="button" class="${cls}" data-date="${iso}">
-          <span>${day}</span>
-          <span class="cal-badge-mini">${badge}</span>
-        </button>
-      `;
-    }
-
-    document.getElementById("calendarGrid").innerHTML = html;
-    renderDayInspector();
-  }
-
-  function renderDayInspector() {
-    const log = accuracyLogs[selectedDateStr] || {
-      pred: "No Prediction Logged",
-      actual: "No log saved for this date.",
-      status: "pending",
-      note: ""
-    };
-    const isToday = selectedDateStr === TODAY_STR;
-    document.getElementById("inspDateTitle").textContent = `📅 ${selectedDateStr}${isToday ? " (Today)" : ""}`;
-
-    const badgeEl = document.getElementById("inspStatusBadge");
-    if (log.status === "hit") {
-      badgeEl.textContent = "✅ PREDICTION SAHI (HIT)";
-      badgeEl.style.background = "rgba(16, 185, 129, 0.22)";
-      badgeEl.style.color = "#6ee7b7";
-    } else if (log.status === "miss") {
-      badgeEl.textContent = "❌ PREDICTION GALAT (MISS)";
-      badgeEl.style.background = "rgba(239, 68, 68, 0.22)";
-      badgeEl.style.color = "#fca5a5";
-    } else if (log.status === "sideways") {
-      badgeEl.textContent = "➖ SIDEWAYS SESSION";
-      badgeEl.style.background = "rgba(148, 163, 184, 0.2)";
-      badgeEl.style.color = "#e2e8f0";
-    } else {
-      badgeEl.textContent = "⏳ LIVE / PENDING CLOSE";
-      badgeEl.style.background = "rgba(245, 158, 11, 0.2)";
-      badgeEl.style.color = "#fde68a";
-    }
-
-    document.getElementById("inspPredText").textContent = `System Prediction: ${log.pred}`;
-    document.getElementById("inspActualText").textContent = `Actual Market: ${log.actual}`;
-    document.getElementById("inspNoteInput").value = log.note || "";
-  }
-
-  function renderGaminiFilters() {
-    const cats = ["All 32", "2x High-Impact", "Global", "Macro/Yields", "FII/DII", "Commodities", "Domestic", "Technicals/VIX", "News/BBK"];
-    document.getElementById("gaminiCategoryPills").innerHTML = cats.map(c =>
-      `<button class="pill-btn ${activeCategory === c ? "active" : ""}" data-cat="${c}">${c}</button>`
-    ).join("");
-    document.getElementById("drawerCatList").innerHTML = cats.map(c =>
-      `<button class="drawer-btn" data-drawer-cat="${c}"><span>${c}</span><span>→</span></button>`
-    ).join("");
-  }
-
-  function renderGaminiCards() {
-    const q = gaminiSearch.trim().toLowerCase();
-    const filtered = GAMINI_POINTS.filter(p => {
-      if (activeCategory === "2x High-Impact" && p.weight !== 2) return false;
-      if (activeCategory !== "All 32" && activeCategory !== "2x High-Impact" && p.cat !== activeCategory) return false;
-      if (!q) return true;
-      return (
-        p.title.toLowerCase().includes(q) ||
-        p.source.toLowerCase().includes(q) ||
-        p.data.toLowerCase().includes(q) ||
-        (p.ticker && p.ticker.toLowerCase().includes(q)) ||
-        String(p.id) === q
-      );
-    });
-
-    document.getElementById("gaminiCardsGrid").innerHTML = filtered.map(p => {
-      const st = gaminiStates[p.id] || p.state;
-      const isUp = st === "up";
-      const lockedTag = userLocked[p.id] ? ` <span style="font-size:10px;color:#fbbf24;">🔒</span>` : "";
-      const liveTag = p.isLive ? `<span class="badge-live-tag">● LIVE</span>` : "";
-      return `
-        <article class="ind-card ${isUp ? "is-up" : "is-down"}">
-          <div>
-            <div class="ind-top">
-              <div class="ind-title">#${p.id}. ${p.title}${lockedTag}${liveTag}</div>
-              ${p.weight === 2 ? `<span class="badge-2x">⚡ 2x WEIGHT</span>` : `<span style="font-size:10px;color:#64748b;">${p.cat}</span>`}
-            </div>
-            <div class="chk-row">
-              <button type="button" class="chk-btn up ${isUp ? "selected" : ""}" data-gid="${p.id}" data-val="up">UP ✓</button>
-              <button type="button" class="chk-btn down ${!isUp ? "selected" : ""}" data-gid="${p.id}" data-val="down">DOWN ✓</button>
-            </div>
-          </div>
-          <div class="proof-box">
-            <strong>📊 ${p.source} (${p.ticker || "Index"})</strong>
-            <span>${p.data}</span>
-          </div>
-        </article>
-      `;
-    }).join("");
-  }
-
-  function renderSunnyPage() {
-    const q = n50Search.trim().toLowerCase();
-    const filteredN50 = NIFTY50_STOCKS.filter(s =>
-      !q || s.name.toLowerCase().includes(q) || s.sector.toLowerCase().includes(q) || s.sym.toLowerCase().includes(q)
-    );
-
-    document.getElementById("n50StocksGrid").innerHTML = filteredN50.map(s => {
-      const st = sunnyStates["n50_" + s.sym] || (s.chg >= 0 ? "up" : "down");
-      const isUp = st === "up";
-      return `
-        <div class="stock-card">
-          <div class="stock-top">
-            <div>
-              <span class="stock-name">${s.name}</span>
-              <span class="stock-tag">${s.sector}</span>
-            </div>
-            <div class="stock-price">
-              <div>₹${s.ltp.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-              <div class="stock-chg ${s.chg >= 0 ? "pos" : "neg"}">${s.chg >= 0 ? "+" : ""}${s.chg.toFixed(2)}%</div>
-            </div>
-          </div>
-          <div class="stock-chk-row">
-            <button type="button" class="stock-btn up ${isUp ? "selected" : ""}" data-skey="n50_${s.sym}" data-sval="up">UP ✓</button>
-            <button type="button" class="stock-btn down ${!isUp ? "selected" : ""}" data-skey="n50_${s.sym}" data-sval="down">DOWN ✓</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    document.getElementById("bnStocksGrid").innerHTML = BANKNIFTY_STOCKS.map(s => {
-      const st = sunnyStates["bn_" + s.sym] || (s.chg >= 0 ? "up" : "down");
-      const isUp = st === "up";
-      return `
-        <div class="stock-card">
-          <div class="stock-top">
-            <div>
-              <span class="stock-name">${s.name}</span>
-              <span class="stock-tag">${s.type}</span>
-            </div>
-            <div class="stock-price">
-              <div>₹${s.ltp.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-              <div class="stock-chg ${s.chg >= 0 ? "pos" : "neg"}">${s.chg >= 0 ? "+" : ""}${s.chg.toFixed(2)}%</div>
-            </div>
-          </div>
-          <div class="stock-chk-row">
-            <button type="button" class="stock-btn up ${isUp ? "selected" : ""}" data-skey="bn_${s.sym}" data-sval="up">UP ✓</button>
-            <button type="button" class="stock-btn down ${!isUp ? "selected" : ""}" data-skey="bn_${s.sym}" data-sval="down">DOWN ✓</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    updateSunnySummaries();
-  }
-
-  function updateSunnySummaries() {
-    let n50Up = 0, n50Down = 0;
-    NIFTY50_STOCKS.forEach(s => { if (sunnyStates["n50_" + s.sym] === "up") n50Up++; else n50Down++; });
-
-    let bnUp = 0, bnDown = 0;
-    BANKNIFTY_STOCKS.forEach(s => { if (sunnyStates["bn_" + s.sym] === "up") bnUp++; else bnDown++; });
-
-    const n50DownPct = Math.round((n50Down / 50) * 100);
-    const bnDownPct = Math.round((bnDown / 14) * 100);
-    const totalUp = n50Up + bnUp;
-    const totalDown = n50Down + bnDown;
-    const totalDownPct = Math.round((totalDown / 64) * 100);
-
-    document.getElementById("n50ResultText").textContent =
-      `${n50Up} UP ▲ vs ${n50Down} DOWN ▼ — ${n50Down > n50Up ? `BEARISH (${n50DownPct}% Down)` : `BULLISH (${100 - n50DownPct}% Up)`}`;
-
-    document.getElementById("bnResultText").textContent =
-      `${bnUp} UP ▲ vs ${bnDown} DOWN ▼ — ${bnDown > bnUp ? `BEARISH (${bnDownPct}% Down)` : `BULLISH (${100 - bnDownPct}% Up)`}`;
-
-    document.getElementById("sunnyGrandVerdict").textContent =
-      totalDown > totalUp ? "GRAND TOTAL: STRONG BEARISH ▼" : "GRAND TOTAL: STRONG BULLISH ▲";
-    document.getElementById("sunnyGrandSubline").textContent =
-      `Combined: ${totalUp} UP ▲ vs ${totalDown} DOWN ▼ (${totalDownPct}% Bearish Breadth across 64 Stocks)`;
-
-    document.getElementById("sunnyBottomGrandMain").textContent =
-      `Nifty 50 (${n50Up}↑/${n50Down}↓) + Bank Nifty (${bnUp}↑/${bnDown}↓) = ${totalUp} UP vs ${totalDown} DOWN`;
-
-    const vixSign = vixChange >= 0 ? "+" : "";
-    document.getElementById("vixLiveVal").textContent = `${vixValue.toFixed(2)} (${vixSign}${vixChange.toFixed(2)}%)`;
-    document.getElementById("vixLiveVal").style.color = vixValue >= 15 ? "#f87171" : "#34d399";
-    document.getElementById("vixAdviceText").textContent = vixValue >= 15
-      ? `Elevated Fear (${vixSign}${vixChange.toFixed(2)}%) • High Option Premiums`
-      : `Calm Volatility (${vixSign}${vixChange.toFixed(2)}%) • Normal Trend Conditions`;
-    const pctPos = Math.min(95, Math.max(5, ((vixValue - 10) / 14) * 100));
-    document.getElementById("vixMarkerPos").style.left = pctPos + "%";
-  }
-
-  function startAutoLoop() {
-    setInterval(() => {
-      if (!autoEnabled) return;
-      countdown--;
-      const timerEl = document.getElementById("liveTimerLabel");
-      if (countdown <= 0) {
-        countdown = 10;
-        syncBatchLive(false);
-      } else if (timerEl && !isFetching) {
-        timerEl.textContent = `LIVE ${countdown}s`;
-      }
-    }, 1000);
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById("toastMsg");
-    t.textContent = msg;
-    t.classList.add("show");
-    clearTimeout(t._tid);
-    t._tid = setTimeout(() => t.classList.remove("show"), 2400);
-  }
-
-  function copyFullReport() {
-    const verdict = document.getElementById("heroVerdictText").textContent;
-    const score = document.getElementById("heroScoreSubline").textContent;
-    const sunny = document.getElementById("sunnyGrandSubline").textContent;
-    const winRate = document.getElementById("statWinRate").textContent;
-
-    const report = [
-      `👑 BBK TERMINAL PRO — LIVE REPORT (${formatDisplayDate(new Date())})`,
-      verdict,
-      score,
-      "Sunny Index Breadth: " + sunny,
-      `India VIX: ${vixValue.toFixed(2)} (${vixChange >= 0 ? "+" : ""}${vixChange.toFixed(2)}%)`,
-      `Prediction Accuracy Win Rate: ${winRate}`
-    ].join("\n");
-
-    const ta = document.createElement("textarea");
-    ta.value = report;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand("copy");
-      showToast("📲 Complete Live Market Report Copied!");
-    } catch (e) {
-      showToast("⚠️ Copy failed");
-    }
-    document.body.removeChild(ta);
-  }
-
-  /* EVENT LISTENERS */
-  function bindEvents() {
-    document.querySelector(".nav-tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      const tab = btn.getAttribute("data-tab");
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-      document.querySelectorAll(".view-section").forEach(sec => sec.classList.toggle("active", sec.id === "view-" + tab));
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    document.getElementById("jumpGaminiBtn").addEventListener("click", () => {
-      document.querySelector('.tab-btn[data-tab="gamini"]').click();
-    });
-
-    document.getElementById("homeShareBtn").addEventListener("click", copyFullReport);
-    document.getElementById("drawerCopyReportBtn").addEventListener("click", () => {
-      closeDrawer();
-      copyFullReport();
-    });
-
-    const drawer = document.getElementById("drawerPanel");
-    const backdrop = document.getElementById("drawerBackdrop");
-    function closeDrawer() {
-      drawer.classList.remove("open");
-      backdrop.classList.remove("open");
-    }
-    document.getElementById("openDrawerBtn").addEventListener("click", () => {
-      drawer.classList.add("open");
-      backdrop.classList.add("open");
-    });
-    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
-    backdrop.addEventListener("click", closeDrawer);
-
-    document.getElementById("toggleAutoBtn").addEventListener("click", () => {
-      autoEnabled = !autoEnabled;
-      document.getElementById("autoStatusText").textContent = autoEnabled ? "ON" : "OFF";
-      document.getElementById("autoStatusText").style.color = autoEnabled ? "#34d399" : "#f87171";
-      document.getElementById("liveTimerLabel").textContent = autoEnabled ? `LIVE ${countdown}s` : "PAUSED";
-      showToast(autoEnabled ? "🔄 10s Live Auto-Update ON" : "⏸ Auto-Update Paused");
-    });
-
-    document.getElementById("forceSyncBtn").addEventListener("click", () => {
-      closeDrawer();
-      showToast("⚡ Syncing All 32 Indicators + 64 Stocks...");
-      syncBatchLive(true);
-    });
-
-    document.getElementById("resetManualBtn").addEventListener("click", () => {
-      userLocked = {};
-      saveGamini();
-      applyLiveQuotesToUI();
-      closeDrawer();
-      showToast("🔓 All Manual Locks Removed — Live Sync Active");
-    });
-
-    document.getElementById("resetAccuracyBtn").addEventListener("click", () => {
-      accuracyLogs = getDefaultAccuracyLogs();
-      saveAccuracy();
-      renderAccuracyCalendar();
-      closeDrawer();
-      showToast("📅 Accuracy Calendar Reset");
-    });
-
-    document.getElementById("drawerCatList").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-drawer-cat]");
-      if (!btn) return;
-      activeCategory = btn.getAttribute("data-drawer-cat");
-      closeDrawer();
-      document.querySelector('.tab-btn[data-tab="gamini"]').click();
-      renderGaminiFilters();
-      renderGaminiCards();
-    });
-
-    document.querySelector(".outcome-btn-row").addEventListener("click", (e) => {
-      const btn = e.target.closest(".outcome-btn");
-      if (!btn) return;
-      const outcome = btn.getAttribute("data-outcome");
-      if (!accuracyLogs[TODAY_STR]) {
-        accuracyLogs[TODAY_STR] = {
-          pred: document.getElementById("todayPredLabel").textContent,
-          actual: "Live Session Close",
-          status: outcome,
-          note: ""
-        };
-      } else {
-        accuracyLogs[TODAY_STR].status = outcome;
-      }
-      selectedDateStr = TODAY_STR;
-      saveAccuracy();
-      renderAccuracyCalendar();
-      showToast(outcome === "hit" ? "✅ Marked: Prediction Sahi!" : outcome === "miss" ? "❌ Marked: Prediction Galat" : "➖ Marked: Sideways");
-    });
-
-    document.getElementById("prevMonthBtn").addEventListener("click", () => {
-      calMonth--;
-      if (calMonth < 0) { calMonth = 11; calYear--; }
-      renderAccuracyCalendar();
-    });
-    document.getElementById("nextMonthBtn").addEventListener("click", () => {
-      calMonth++;
-      if (calMonth > 11) { calMonth = 0; calYear++; }
-      renderAccuracyCalendar();
-    });
-    document.getElementById("calendarGrid").addEventListener("click", (e) => {
-      const tile = e.target.closest(".cal-day[data-date]");
-      if (!tile) return;
-      selectedDateStr = tile.getAttribute("data-date");
-      renderAccuracyCalendar();
-    });
-
-    document.getElementById("inspNoteInput").addEventListener("input", (e) => {
-      if (!accuracyLogs[selectedDateStr]) {
-        accuracyLogs[selectedDateStr] = { pred: "Manual Log", actual: "Custom Note", status: "pending", note: e.target.value };
-      } else {
-        accuracyLogs[selectedDateStr].note = e.target.value;
-      }
-      saveAccuracy();
-    });
-
-    document.getElementById("tradeJournalArea").addEventListener("input", (e) => {
-      try { localStorage.setItem(LS_JOURNAL, e.target.value); } catch (err) {}
-      document.getElementById("journalSavedTag").textContent = "Saved ✓";
-    });
-
-    document.getElementById("gaminiSearchInput").addEventListener("input", (e) => {
-      gaminiSearch = e.target.value;
-      renderGaminiCards();
-    });
-    document.getElementById("gaminiCategoryPills").addEventListener("click", (e) => {
-      const pill = e.target.closest(".pill-btn");
-      if (!pill) return;
-      activeCategory = pill.getAttribute("data-cat");
-      renderGaminiFilters();
-      renderGaminiCards();
-    });
-    document.getElementById("gaminiCardsGrid").addEventListener("click", (e) => {
-      const btn = e.target.closest(".chk-btn");
-      if (!btn) return;
-      const id = Number(btn.getAttribute("data-gid"));
-      const val = btn.getAttribute("data-val");
-      gaminiStates[id] = val;
-      userLocked[id] = true;
-      saveGamini();
-      calculateMasterVerdict();
-      renderGaminiCards();
-    });
-
-    document.getElementById("n50SearchInput").addEventListener("input", (e) => {
-      n50Search = e.target.value;
-      renderSunnyPage();
-    });
-    document.getElementById("view-sunny").addEventListener("click", (e) => {
-      const btn = e.target.closest(".stock-btn");
-      if (!btn) return;
-      const key = btn.getAttribute("data-skey");
-      const val = btn.getAttribute("data-sval");
-      sunnyStates[key] = val;
-      saveSunny();
-      renderSunnyPage();
-    });
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    loadAllState();
-    renderGaminiFilters();
-    calculateMasterVerdict();
-    renderAccuracyCalendar();
-    renderGaminiCards();
-    renderSunnyPage();
-    bindEvents();
-    startAutoLoop();
-    // Initial full sync of all 32 indicators + 64 stocks immediately on load
-    setTimeout(() => syncBatchLive(true), 300);
-  });
-})();
+  return null;
+}
+async function pool(syms,limit,onEach){
+  let i=0,ok=0,fail=0;
+  const w=async()=>{while(i<syms.length){const s=syms[i++];
+    if(locked[s]&&store[s]){continue}
+    const q=await getQuote(s);
+    if(q){store[s]=q;ok++}else fail++;
+    onEach&&onEach(s)}};
+  await Promise.all(Array.from({length:limit},w));
+  LS.set("bbk_quotes",store);
+  return {ok,fail};
+}
+
+/* ---------- UI बनाना (एक बार) ---------- */
+const prevPrice={};
+function tileHTML(id,name){return `<div class="tile" id="${id}"><div class="n">${name}</div><div class="p num">–</div><div class="c num">–</div></div>`}
+function paintTile(id,s){
+  const el=document.getElementById(id);if(!el)return;const q=store[s];if(!q)return;
+  const p=el.querySelector(".p"),c=el.querySelector(".c");
+  const np=fmt(q.p),nc=(q.c>=0?"▲ +":"▼ ")+fmt(q.c)+"%";
+  if(p.textContent!==np){p.textContent=np;
+    const old=prevPrice[id];if(old!=null&&old!==q.p){el.classList.remove("flash-up","flash-dn");void el.offsetWidth;el.classList.add(q.p>old?"flash-up":"flash-dn")}
+    prevPrice[id]=q.p}
+  if(c.textContent!==nc){c.textContent=nc;c.className="c num "+sgn(q.c)}
+}
+// Pulse (2x)
+const HI=IND.map((r,i)=>[r,i]).filter(([r])=>r[2]===2);
+$("#pulse").innerHTML=HI.map(([r,i])=>tileHTML("pl"+i,r[0])).join("");
+// Stocks
+const nsym=a=>a.map(x=>x[1]+".NS");
+$("#n50").innerHTML=N50.map((x,i)=>tileHTML("n"+i,x[0])).join("");
+$("#bn").innerHTML=BN.map((x,i)=>tileHTML("b"+i,x[0])).join("");
+// Gamini table
+const cats=[...new Set(IND.map(r=>r[1]))];
+$("#cat").insertAdjacentHTML("beforeend",cats.map(c=>`<option>${c}</option>`).join(""));
+$("#gBody").innerHTML=IND.map((r,i)=>`<tr data-i="${i}" data-s="${(r[0]+" "+r[3]+" "+r[1]).toLowerCase()}" data-c="${r[1]}">
+<td>${i+1}</td><td>${r[0]}<div class="tk">${r[3]}</div></td><td class="hide-sm">${r[1]}</td>
+<td class="r">${r[2]===2?'<span class="tag">2x</span>':"1x"}</td>
+<td class="r num" id="gp${i}">–</td><td class="r num" id="gc${i}">–</td>
+<td><button class="lock ${locked[r[3]]?"on":""}" data-sym="${r[3]}" aria-label="Lock">${locked[r[3]]?"🔒":"🔓"}</button></td></tr>`).join("");
+function filterG(){const q=$("#q").value.trim().toLowerCase(),c=$("#cat").value;
+  $$("#gBody tr").forEach(tr=>{tr.style.display=(!q||tr.dataset.s.includes(q))&&(!c||tr.dataset.c===c)?"":"none"})}
+$("#q").addEventListener("input",filterG);$("#cat").addEventListener("change",filterG);
+$("#gBody").addEventListener("click",e=>{const b=e.target.closest(".lock");if(!b)return;
+  const s=b.dataset.sym;if(locked[s]){delete locked[s]}else{locked[s]=true}
+  LS.set("bbk_locks",locked);b.classList.toggle("on",!!locked[s]);b.textContent=locked[s]?"🔒":"🔓";
+  toast(locked[s]?"Lock: यह वैल्यू अब फ़्रीज़ है":"Unlock: लाइव अपडेट चालू")});
+
+/* ---------- Painting ---------- */
+function paintGamini(){
+  IND.forEach((r,i)=>{const q=store[r[3]];if(!q)return;
+    const p=$("#gp"+i),c=$("#gc"+i);const np=fmt(q.p),nc=(q.c>=0?"+":"")+fmt(q.c)+"%";
+    if(p.textContent!==np)p.textContent=np;
+    if(c.textContent!==nc){c.textContent=nc;c.className="r num "+sgn(q.c)}});
+  HI.forEach(([r,i])=>paintTile("pl"+i,r[3]));
+}
+function paintStocks(){
+  N50.forEach((x,i)=>paintTile("n"+i,x[1]+".NS"));
+  BN.forEach((x,i)=>paintTile("b"+i,x[1]+".NS"));
+  let a=0,d=0;N50.forEach(x=>{const q=store[x[1]+".NS"];if(q){q.c>0?a++:q.c<0&&d++}});
+  $("#advDec").textContent=(a+d)?`  ▲ ${a}  ▼ ${d}`:"";
+  const v=store["^INDIAVIX"];
+  if(v){$("#vixVal").textContent=fmt(v.p);
+    const lbl=v.p<13?["कम डर – शांत बाज़ार","up"]:v.p<18?["सामान्य","fl"]:v.p<24?["ऊँचा – सावधानी","dn"]:["बहुत ऊँचा – घबराहट","dn"];
+    const e=$("#vixLbl");e.textContent=lbl[0];e.className=lbl[1];
+    $("#vixChg").textContent=(v.c>=0?"▲ +":"▼ ")+fmt(v.c)+"% आज"}
+}
+
+/* ---------- Sentiment Engine ---------- */
+let current={score:0,label:"–",n:0};
+function computeSentiment(){
+  let sw=0,sum=0,n=0;
+  IND.forEach(r=>{const q=store[r[3]];if(!q)return;
+    let s=clamp(q.c/r[5],-1,1);if(r[4])s=-s;sum+=s*r[2];sw+=r[2];n++});
+  if(!sw)return;
+  const sc=sum/sw,bull=Math.round(50+50*sc);
+  let key,label,cls;
+  if(sc>0.3){key="UP";label="STRONG UP";cls="up"}
+  else if(sc>0.08){key="UP";label="UP";cls="up"}
+  else if(sc<-0.3){key="DOWN";label="STRONG DOWN";cls="dn"}
+  else if(sc<-0.08){key="DOWN";label="DOWN";cls="dn"}
+  else{key="SIDE";label="SIDEWAYS";cls="fl"}
+  current={score:sc,label,key,n,bull};
+  const v=$("#verdict");v.textContent=label;v.className="verdict "+cls;
+  $("#verdictSub").textContent=`${n}/32 इंडिकेटर्स • स्कोर ${sc>=0?"+":""}${sc.toFixed(2)}`;
+  $("#bullBar").style.width=bull+"%";
+  $("#bullPct").textContent="Bullish "+bull+"%";$("#bearPct").textContent="Bearish "+(100-bull)+"%";
+  const S={
+   "STRONG UP":["Bull Put Spread","ATM/ITM के पास सेल, नीचे हेज — मज़बूत तेज़ी में प्रीमियम कमाने के लिए।","Long Call / Bull Call Spread"],
+   "UP":["Bull Put Spread","OTM Put बेचकर नीचे Put खरीदें — हल्की तेज़ी में सीमित रिस्क।","Bull Call Spread"],
+   "SIDEWAYS":["Iron Condor","दोनों तरफ़ OTM स्प्रेड — रेंज-बाउंड बाज़ार में थीटा का फ़ायदा।","Short Strangle (सिर्फ़ अनुभवी)"],
+   "DOWN":["Bear Call Spread","OTM Call बेचकर ऊपर Call खरीदें — हल्की गिरावट में सीमित रिस्क।","Bear Put Spread"],
+   "STRONG DOWN":["Bear Call Spread","ATM के पास Call सेल, ऊपर हेज — मज़बूत गिरावट में।","Long Put / Bear Put Spread"]}[label];
+  $("#strategy").innerHTML=`<div class="s"><span class="tag">मुख्य सुझाव</span><p style="margin:8px 0 4px"><b>${S[0]}</b></p><div class="note">${S[1]}</div></div>
+  <div class="s"><span class="tag">विकल्प</span><p style="margin:8px 0 4px"><b>${S[2]}</b></p><div class="note">India VIX ${store["^INDIAVIX"]?fmt(store["^INDIAVIX"].p):"–"} देखकर स्ट्राइक चुनें।</div></div>`;
+  recordPrediction();
+}
+
+/* ---------- Prediction Calendar ---------- */
+let preds=LS.get("bbk_preds",{});
+function recordPrediction(){
+  const now=istNow(),day=now.getDay(),key=istDate(now),mins=now.getHours()*60+now.getMinutes();
+  if(day===0||day===6||current.n<20)return;
+  if(!preds[key]&&mins<15*60+30){preds[key]={pred:current.key,res:null,chg:null}}
+  const p=preds[key];
+  if(p&&!p.res&&!p.manual&&mins>=15*60+35&&store["^NSEI"]){
+    const c=store["^NSEI"].c,act=c>0.15?"UP":c<-0.15?"DOWN":"SIDE";
+    p.chg=+c.toFixed(2);p.res=act===p.pred?"HIT":"MISS"}
+  LS.set("bbk_preds",preds);renderCal();
+}
+function renderCal(){
+  const now=istNow(),y=now.getFullYear(),m=now.getMonth();
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  let h=["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"].map(d=>`<div class="h">${d}</div>`).join("");
+  for(let i=0;i<first;i++)h+="<div></div>";
+  for(let d=1;d<=days;d++){
+    const k=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),p=preds[k];
+    const cls=p?(p.res||"PEND"):"";
+    h+=`<div class="d ${cls}" data-k="${k}">${d}${p?`<small class="${p.res==="HIT"?"up":p.res==="MISS"?"dn":""}">${p.res||p.pred}</small>`:""}</div>`}
+  $("#cal").innerHTML=h;
+  const all=Object.values(preds).filter(p=>p.res);
+  const hit=all.filter(p=>p.res==="HIT").length,miss=all.length-hit;
+  $("#winRate").textContent=all.length?Math.round(hit/all.length*100)+"%":"–";
+  $("#hitMiss").textContent=hit+" / "+miss;
+  let st=0;const ks=Object.keys(preds).filter(k=>preds[k].res).sort().reverse();
+  if(ks.length){const t=preds[ks[0]].res;for(const k of ks){if(preds[k].res===t)st++;else break}$("#streak").textContent=st+" "+t}else $("#streak").textContent="–";
+}
+$("#cal").addEventListener("click",e=>{const d=e.target.closest(".d[data-k]");if(!d)return;const p=preds[d.dataset.k];if(!p)return;
+  p.res=p.res==="HIT"?"MISS":"HIT";p.manual=true;LS.set("bbk_preds",preds);renderCal()});
+
+/* ---------- Journal ---------- */
+const jr=$("#journal");jr.value=LS.get("bbk_journal_"+istDate(),"");
+jr.addEventListener("input",()=>{clearTimeout(jr.t);jr.t=setTimeout(()=>LS.set("bbk_journal_"+istDate(),jr.value),400)});
+
+/* ---------- रिफ्रेश लूप ---------- */
+const setStatus=(cls,t)=>{$("#dot").className="dot "+cls;$("#stat").textContent=t};
+let busy=false;
+async function refreshIndicators(){
+  const syms=[...new Set(IND.map(r=>r[3]))];
+  const r=await pool(syms,6,()=>{});
+  paintGamini();computeSentiment();
+  const t=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  if(r.ok===0&&r.fail>0)setStatus("bad","Live data nahi aa raha • menu me Worker URL set karo");
+  else if(r.fail>3)setStatus("warn",`आंशिक • ${t}`);
+  else setStatus("ok","Live • "+t);
+  return r;
+}
+let stocksAt=0;
+async function refreshStocks(force){
+  if(!force&&Date.now()-stocksAt<45000)return;
+  stocksAt=Date.now();
+  const syms=[...new Set([...nsym(N50),...nsym(BN)])];
+  await pool(syms,6,()=>{});paintStocks();
+}
+async function cycle(force){
+  if(busy)return;busy=true;
+  try{
+    await refreshIndicators();
+    const sunnyOpen=$("#tab-sunny").classList.contains("active");
+    if(sunnyOpen||force||!stocksAt)await refreshStocks(force);
+  }finally{busy=false}
+}
+function loop(){
+  setTimeout(async()=>{
+    if(auto&&!document.hidden)await cycle(false);
+    loop()},15000);
+}
+
+/* ---------- टैब & मेनू ---------- */
+$$("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{
+  $$("nav.tabs button").forEach(x=>x.classList.toggle("active",x===b));
+  $$(".tab").forEach(t=>t.classList.toggle("active",t.id==="tab-"+b.dataset.tab));
+  window.scrollTo(0,0);
+  if(b.dataset.tab==="sunny"){paintStocks();refreshStocks(false).catch(()=>{})}
+}));
+$("#menuBtn").addEventListener("click",e=>{e.stopPropagation();$("#menu").classList.toggle("open")});
+document.addEventListener("click",()=>$("#menu").classList.remove("open"));
+function autoLabel(){$("#mAuto").textContent="Auto-update: "+(auto?"ON":"OFF")}
+$("#mAuto").addEventListener("click",()=>{auto=!auto;LS.set("bbk_auto",auto);autoLabel();toast(auto?"Auto-update चालू":"Auto-update बंद")});
+$("#mSync").addEventListener("click",()=>{toast("Sync हो रहा है…");routeOrder=ROUTES.map((_,i)=>i);busy=false;cycle(true)});
+$("#mWorker").addEventListener("click",()=>{const v=prompt("Cloudflare Worker URL daalo (khali = hata do):",WORKER||"https://");
+  if(v===null)return;WORKER=v.trim()==="https://"?"":v.trim();LS.set("bbk_worker",WORKER);routeOrder=ROUTES.map((_,i)=>i);toast("Save ho gaya, sync ho raha hai");busy=false;cycle(true)});
+$("#mUnlock").addEventListener("click",()=>{Object.keys(locked).forEach(k=>delete locked[k]);LS.set("bbk_locks",locked);
+  $$(".lock").forEach(b=>{b.classList.remove("on");b.textContent="🔓"});toast("सभी Lock रीसेट")});
+$("#mCopy").addEventListener("click",async()=>{
+  const L=["BBK TERMINAL PRO – मार्केट रिपोर्ट",new Date().toLocaleString("en-IN"),
+  "Sentiment: "+current.label+" (Bullish "+(current.bull??"–")+"%)",""];
+  IND.forEach((r,i)=>{const q=store[r[3]];L.push(`${i+1}. ${r[0]} (${r[3]}) [${r[2]}x]: ${q?fmt(q.p)+" ("+(q.c>=0?"+":"")+fmt(q.c)+"%)":"–"}`)});
+  try{await navigator.clipboard.writeText(L.join("\n"));toast("रिपोर्ट कॉपी हो गई")}catch(e){toast("कॉपी नहीं हो पाई")}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&auto)cycle(false)});
+
+/* ---------- शुरुआत ---------- */
+autoLabel();renderCal();
+paintGamini();paintStocks();computeSentiment();   // cache से तुरंत दिखाओ
+if(Object.keys(store).length)setStatus("warn","कैश्ड डेटा • अपडेट हो रहा है…");
+cycle(false).then(loop);
 </script>
 </body>
 </html>
