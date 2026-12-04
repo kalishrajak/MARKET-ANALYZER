@@ -112,6 +112,38 @@ textarea{width:100%;min-height:130px;background:var(--panel2);border:1px solid v
 .news a{display:block;color:var(--tx);text-decoration:none;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}
 .news small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
 .tile[data-sym],#gBody tr{cursor:pointer}
+
+.vfab{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--amb);color:#111;font-size:26px;display:flex;align-items:center;justify-content:center;z-index:80;box-shadow:0 6px 20px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.vfab.reading{animation:vp 1.5s infinite}
+.vfab.listening{outline:3px solid var(--up);outline-offset:2px}
+@keyframes vp{0%,100%{box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 0 0 rgba(242,163,58,.55)}50%{box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 0 12px rgba(242,163,58,0)}}
+.vpanel{position:fixed;right:10px;bottom:calc(144px + env(safe-area-inset-bottom));width:min(94vw,360px);background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px;z-index:79;box-shadow:0 14px 40px rgba(0,0,0,.6);display:none}
+.vpanel.open{display:block}
+.vtop{display:flex;align-items:center;gap:8px;font-size:14px}
+.vtop .note{margin-left:auto}
+.x2{background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:8px;width:30px;height:30px;cursor:pointer}
+.vline{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;font-size:14px;line-height:1.45;min-height:64px;max-height:96px;overflow:auto}
+.vbtns{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:8px}
+.vbtns button,.vrow button{background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:10px;height:46px;font-size:20px;cursor:pointer}
+.vbtns button:active,.vrow button:active{filter:brightness(1.4)}
+.vbtns .main{background:var(--amb);color:#111;border-color:var(--amb)}
+.vrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.vrow>button:not(.mic){width:46px;flex:none}
+.vrow #vRate{min-width:44px;text-align:center;font-weight:700;font-size:14px}
+.vrow .mic{flex:1;font-size:13px;padding:0 8px}
+.vrow .mic.on{background:rgba(54,211,153,.2);border-color:var(--up);color:var(--up)}
+#vHeard{margin-top:8px;min-height:16px}
+
+.vwave{display:block;width:100%;height:64px;background:linear-gradient(180deg,rgba(242,163,58,.06),transparent);border-radius:10px;margin-top:10px}
+.vbtns{grid-template-columns:repeat(5,1fr)!important}
+.vbtns button{height:58px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.vbtns button i{font-style:normal;font-size:20px;line-height:1}
+.vbtns button small{font-size:10px;opacity:.85}
+.vfab .bars{display:none;gap:3px;align-items:center;height:26px}
+.vfab .bars i{width:4px;height:8px;background:#111;border-radius:2px;animation:bar .8s ease-in-out infinite}
+.vfab .bars i:nth-child(2){animation-delay:.12s}.vfab .bars i:nth-child(3){animation-delay:.24s}.vfab .bars i:nth-child(4){animation-delay:.36s}.vfab .bars i:nth-child(5){animation-delay:.48s}
+@keyframes bar{0%,100%{height:6px}50%{height:24px}}
+.vfab.reading .ic{display:none}.vfab.reading .bars{display:flex}
 </style>
 </head>
 <body>
@@ -124,11 +156,17 @@ textarea{width:100%;min-height:130px;background:var(--panel2);border:1px solid v
     <button id="mAuto">Auto-update: ON</button>
     <button id="mSync">Force sync अभी</button>
     <button id="mUnlock">सभी Manual Lock रीसेट करें</button>
+    <button id="mTest">Connection test (कौन सा route चल रहा है)</button>
     <button id="mWorker">Apna Proxy / Worker URL set karo</button>
     <button id="mCopy">पूरी मार्केट रिपोर्ट कॉपी करें</button>
   </div>
 </header>
 
+<div id="banner" style="display:none;background:#3a2a10;border-bottom:1px solid var(--amb);padding:10px 14px;font-size:13px;gap:10px;align-items:center;flex-wrap:wrap">
+  <span style="flex:1 1 220px">⚠ Live data नहीं आ रहा। Free proxies block हैं — अपना Cloudflare Worker URL डालें (सबसे पक्का तरीका)।</span>
+  <button id="bnW" style="background:var(--amb);border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer">Worker URL डालें</button>
+  <button id="bnT" style="background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 12px;cursor:pointer">Connection test</button>
+</div>
 <main>
   <!-- HOME -->
   <section class="tab active" id="tab-home">
@@ -221,6 +259,16 @@ textarea{width:100%;min-height:130px;background:var(--panel2);border:1px solid v
   <div id="shHead"></div>
   <div id="shBody"></div>
 </div>
+<div class="vfab" id="vFab" aria-label="Voice assistant" role="button"><span class="ic">🎧</span><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div>
+<div class="vpanel" id="vPanel">
+  <div class="vtop"><b>🎧 आवाज़ असिस्टेंट</b><span class="note" id="vProg"></span><button class="x2" id="vClose" aria-label="Close">✕</button></div>
+  <canvas id="vWave" class="vwave"></canvas>
+  <div class="vline" id="vLine">▶ दबाएँ, या बोलें “पढ़ो”</div>
+  <div class="vbtns"><button id="vPrev"><i>⏮</i><small>पिछला</small></button><button id="vMain" class="main"><i>▶</i><small id="vMainL">चलाओ</small></button><button id="vStop"><i>⏹</i><small>बंद</small></button><button id="vNext"><i>⏭</i><small>अगला</small></button><button id="vRep"><i>🔁</i><small>दोबारा</small></button></div>
+  <div class="vrow"><button id="vSlow" aria-label="धीरे">−</button><span id="vRate">1.0x</span><button id="vFast" aria-label="तेज़">+</button><button class="mic" id="vMic">🎤 आवाज़ से कंट्रोल: बंद</button></div>
+  <div class="note" id="vHeard"></div>
+  <div class="note" id="vHint">बोलें: रुको • दोबारा • तेज़ • धीरे • अगला • पिछला • होम / गामिनी / सनी / हीटमैप पढ़ो</div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -287,8 +335,11 @@ const ROUTES=[
   u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),
   u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),
   u=>"https://thingproxy.freeboard.io/fetch/"+u,
-  u=>"https://cors.eu.org/"+u
+  u=>"https://cors.eu.org/"+u,
+  u=>"https://yacdn.org/proxy/"+u
 ];
+const RNAME=["Apna Worker","Direct","corsproxy.io","allorigins","codetabs","thingproxy","cors.eu.org","yacdn"];
+const LAST={route:-1,err:{}};
 let routeOrder=ROUTES.map((_,i)=>i);
 async function timedFetch(url,ms=7000){
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
@@ -320,6 +371,49 @@ async function pool(syms,limit,onEach){
   await Promise.all(Array.from({length:limit},w));
   LS.set("bbk_quotes",store);
   return {ok,fail};
+}
+
+
+/* ---------- Batch fetch: ek request me kai symbols ---------- */
+const SPARK=[
+  s=>"https://query1.finance.yahoo.com/v8/finance/spark?symbols="+encodeURIComponent(s.join(","))+"&range=1d&interval=5m",
+  s=>"https://query1.finance.yahoo.com/v7/finance/spark?symbols="+encodeURIComponent(s.join(","))+"&range=1d&interval=5m"
+];
+function lastNum(a){if(!a)return null;for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null}
+function parseSpark(j){
+  const out={},put=(sym,p,prev)=>{if(sym&&p!=null&&prev)out[sym]={p,c:(p-prev)/prev*100,t:Date.now()}};
+  try{
+    if(j&&j.spark&&j.spark.result){j.spark.result.forEach(r=>{const rs=r.response&&r.response[0];if(!rs)return;const m=rs.meta||{};
+      const cl=rs.indicators&&rs.indicators.quote&&rs.indicators.quote[0]&&rs.indicators.quote[0].close;
+      put(r.symbol,m.regularMarketPrice??lastNum(cl),m.chartPreviousClose??m.previousClose)})}
+    else if(j&&typeof j==="object"){Object.keys(j).forEach(k=>{const r=j[k];if(r&&r.close)put(r.symbol||k,lastNum(r.close),r.chartPreviousClose??r.previousClose)})}
+  }catch(e){}
+  return out;
+}
+async function tryRoute(ri,syms){
+  for(const mk of SPARK){
+    const url=ROUTES[ri](mk(syms));if(!url)throw new Error("skip");
+    const j=await timedFetch(url,7000),out=parseSpark(j);
+    if(Object.keys(out).length)return {out,ri}
+  }
+  throw new Error("khali jawab");
+}
+async function fetchBatch(syms){
+  const first=routeOrder[0],rest=routeOrder.slice(1);
+  try{const r=await tryRoute(first,syms);LAST.route=r.ri;return r.out}catch(e){LAST.err[first]=String(e.message||e)}
+  try{
+    const r=await Promise.any(rest.map(ri=>tryRoute(ri,syms).catch(e=>{LAST.err[ri]=String(e.message||e);throw e})));
+    routeOrder=[r.ri,...routeOrder.filter(x=>x!==r.ri)];LAST.route=r.ri;return r.out;
+  }catch(e){return {}}
+}
+async function refreshSyms(syms){
+  const todo=syms.filter(s=>!(locked[s]&&store[s])),chunks=[];
+  for(let i=0;i<todo.length;i+=12)chunks.push(todo.slice(i,i+12));
+  let ok=0,missing=[];
+  await Promise.all(chunks.map(async ch=>{const out=await fetchBatch(ch);ch.forEach(s=>{if(out[s]){store[s]=out[s];ok++}else missing.push(s)})}));
+  if(missing.length&&missing.length<=20&&ok>0){const r=await pool(missing,4,()=>{});ok+=r.ok;missing=missing.slice(r.ok)}
+  LS.set("bbk_quotes",store);
+  return {ok,fail:todo.length-ok};
 }
 
 /* ---------- UI बनाना (एक बार) ---------- */
@@ -450,12 +544,13 @@ const setStatus=(cls,t)=>{$("#dot").className="dot "+cls;$("#stat").textContent=
 let busy=false;
 async function refreshIndicators(){
   const syms=[...new Set(IND.map(r=>r[3]))];
-  const r=await pool(syms,6,()=>{});
+  const r=await refreshSyms(syms);
   paintGamini();computeSentiment();
   const t=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   if(r.ok===0&&r.fail>0)setStatus("bad","Live data nahi aa raha • menu me Worker URL set karo");
   else if(r.fail>3)setStatus("warn",`आंशिक • ${t}`);
-  else setStatus("ok","Live • "+t);
+  else setStatus("ok","Live • "+t+(LAST.route>=0?" • "+RNAME[LAST.route]:""));
+  $("#banner").style.display=(r.ok===0&&r.fail>0)?"flex":"none";
   return r;
 }
 let stocksAt=0;
@@ -463,7 +558,7 @@ async function refreshStocks(force){
   if(!force&&Date.now()-stocksAt<45000)return;
   stocksAt=Date.now();
   const syms=[...new Set([...nsym(N50),...nsym(BN)])];
-  await pool(syms,6,()=>{});paintStocks();
+  await refreshSyms(syms);paintStocks();
 }
 async function cycle(force){
   if(busy)return;busy=true;
@@ -644,11 +739,30 @@ $("#heat").addEventListener("click",e=>{const t=e.target.closest(".hm");if(!t)re
 $("#gBody").addEventListener("click",e=>{if(e.target.closest(".lock"))return;const tr=e.target.closest("tr[data-i]");if(!tr)return;
   const r=IND[+tr.dataset.i];openDetail(r[3],r[0])});
 
+
+/* ---------- Connection test ---------- */
+async function testRoutes(){
+  detailTok++;
+  $("#shTitle").textContent="Connection Test";$("#shSym").textContent="हर route से Nifty 50 का भाव मँगाकर देख रहा हूँ";$("#shHead").innerHTML="";
+  $("#shBody").innerHTML='<p class="note">जाँच चल रही है… (10–20 सेकंड)</p>';
+  $("#sheetbg").classList.add("open");$("#sheet").classList.add("open");
+  const rows=await Promise.all(ROUTES.map(async(mk,i)=>{
+    const u=mk(YH("^NSEI"));if(!u)return `<li>${RNAME[i]}: <span class="fl">सेट नहीं है</span></li>`;
+    const t0=performance.now();
+    try{const j=await timedFetch(u,8000);const m=j.chart.result[0].meta;
+      return `<li>${RNAME[i]}: <b class="up">✔ चल रहा है</b> (${Math.round(performance.now()-t0)} ms) — Nifty ${fmt(m.regularMarketPrice)}</li>`}
+    catch(e){const msg=String(e.message||e);return `<li>${RNAME[i]}: <b class="dn">✘ फेल</b> <span class="note">(${msg==="Failed to fetch"?"CORS/नेटवर्क ब्लॉक":msg==="AbortError"||/abort/i.test(msg)?"टाइमआउट":"कोड "+cleanHTML(msg)})</span></li>`}
+  }));
+  $("#shBody").innerHTML=`<ul class="why">${rows.join("")}</ul><p class="note">अगर सब ✘ हैं तो नीचे दिया तरीका अपनाएँ: Cloudflare Worker बनाकर ⋮ मेनू → “Apna Proxy / Worker URL” में उसका URL डालें। एक भी ✔ है तो पेज उसी से चलेगा।</p>`;
+}
+function askWorker(){const v=prompt("Cloudflare Worker URL डालें (खाली = हटाएँ):",WORKER||"https://");
+  if(v===null)return;WORKER=v.trim()==="https://"?"":v.trim();LS.set("bbk_worker",WORKER);routeOrder=ROUTES.map((_,i)=>i);toast("Save हो गया, sync हो रहा है");busy=false;cycle(true)}
 /* ---------- टैब & मेनू ---------- */
 $$("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{
   $$("nav.tabs button").forEach(x=>x.classList.toggle("active",x===b));
   $$(".tab").forEach(t=>t.classList.toggle("active",t.id==="tab-"+b.dataset.tab));
   window.scrollTo(0,0);
+  if(typeof voiceTabChanged==="function")voiceTabChanged();
   if(b.dataset.tab==="sunny"){paintStocks();refreshStocks(false).catch(()=>{})}
   if(b.dataset.tab==="heat"){buildHeat();paintHeat();refreshStocks(false).catch(()=>{})}
 }));
@@ -657,6 +771,7 @@ document.addEventListener("click",()=>$("#menu").classList.remove("open"));
 function autoLabel(){$("#mAuto").textContent="Auto-update: "+(auto?"ON":"OFF")}
 $("#mAuto").addEventListener("click",()=>{auto=!auto;LS.set("bbk_auto",auto);autoLabel();toast(auto?"Auto-update चालू":"Auto-update बंद")});
 $("#mSync").addEventListener("click",()=>{toast("Sync हो रहा है…");routeOrder=ROUTES.map((_,i)=>i);busy=false;cycle(true)});
+$("#mTest").addEventListener("click",testRoutes);$("#bnT").addEventListener("click",testRoutes);$("#bnW").addEventListener("click",askWorker);
 $("#mWorker").addEventListener("click",()=>{const v=prompt("Cloudflare Worker URL daalo (khali = hata do):",WORKER||"https://");
   if(v===null)return;WORKER=v.trim()==="https://"?"":v.trim();LS.set("bbk_worker",WORKER);routeOrder=ROUTES.map((_,i)=>i);toast("Save ho gaya, sync ho raha hai");busy=false;cycle(true)});
 $("#mUnlock").addEventListener("click",()=>{Object.keys(locked).forEach(k=>delete locked[k]);LS.set("bbk_locks",locked);
@@ -668,11 +783,224 @@ $("#mCopy").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(L.join("\n"));toast("रिपोर्ट कॉपी हो गई")}catch(e){toast("कॉपी नहीं हो पाई")}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&auto)cycle(false)});
 
+
+/* ---------- Voice Assistant ---------- */
+const VS={lines:[],idx:0,mode:"idle",rate:LS.get("bbk_rate",1),tok:0,key:"",voice:null,errs:0,cur:null};
+const HAS_TTS=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const sp=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:2,useGrouping:false});
+const pc=c=>sp(Math.abs(c))+" प्रतिशत "+(c>0.005?"ऊपर":c<-0.005?"नीचे":"सपाट");
+const qline=(name,sym)=>{const q=store[sym];return q?`${name}, ${sp(q.p)}, ${pc(q.c)}`:`${name}, डेटा अभी उपलब्ध नहीं`};
+const sentWord=l=>({"STRONG UP":"ज़बरदस्त बढ़त","UP":"बढ़त","SIDEWAYS":"साइडवेज़","DOWN":"गिरावट","STRONG DOWN":"भारी गिरावट"}[l]||l);
+function speakify(s){return String(s).replace(/%/g," प्रतिशत").replace(/\+/g," प्लस ").replace(/[▲▼•]/g," ").replace(/\s+/g," ").trim()}
+const curTab=()=>($("nav.tabs button.active")||{dataset:{tab:"home"}}).dataset.tab;
+const sheetOpen=()=>$("#sheet").classList.contains("open");
+const curKey=()=>sheetOpen()?"sheet:"+$("#shSym").textContent:curTab();
+
+function buildLines(){
+  const L=[];
+  if(sheetOpen()){
+    const sym=$("#shSym").textContent.split("  •")[0].trim(),q=store[sym];
+    L.push($("#shTitle").textContent+" का डिटेल।");
+    if(q)L.push(`कीमत ${sp(q.p)}, ${pc(q.c)}।`);
+    $$("#shBody .why li").forEach(li=>L.push(li.textContent));
+    const ns=$$("#shBody .news a");if(ns.length){L.push("ताज़ा ख़बरें।");ns.forEach(a=>L.push(a.firstChild.textContent))}
+    if(L.length<3)L.push("पूरा डिटेल अभी लोड हो रहा है, थोड़ी देर बाद फिर बोलें।");
+    return L.map(speakify);
+  }
+  const t=curTab();
+  if(t==="home"){
+    L.push("होम टैब।");
+    if(current.n){L.push(`मार्केट सेंटिमेंट ${sentWord(current.label)} है। बुलिश ${current.bull} प्रतिशत और बेयरिश ${100-current.bull} प्रतिशत।`);
+      const b=$("#strategy .s b"),n=$("#strategy .s .note");if(b)L.push("सुझाई गई स्ट्रैटेजी, "+b.textContent+"।"+(n?" "+n.textContent:""));
+    }else L.push("सेंटिमेंट का डेटा अभी लोड हो रहा है।");
+    L.push("सबसे ज़्यादा असर वाले नौ इंडिकेटर।");
+    HI.forEach(([r])=>L.push(qline(r[0],r[3])));
+    const wr=$("#winRate").textContent,st=$("#streak").textContent;
+    if(wr!=="–")L.push(`भविष्यवाणी की सटीकता ${wr}। स्ट्रीक ${st}।`);
+    const jv=jr.value.trim();if(jv){L.push("आज का ट्रेड प्लान।");jv.split(/\n+/).forEach(x=>x.trim()&&L.push(x.trim()))}
+  }else if(t==="gamini"){
+    L.push("गामिनी टैब, बत्तीस इंडिकेटर।");
+    $$("#gBody tr").forEach(tr=>{if(tr.style.display==="none")return;const r=IND[+tr.dataset.i];
+      L.push(qline(r[0],r[3])+(r[2]===2?", दो गुना वेटेज":""))});
+  }else if(t==="sunny"){
+    L.push("सनी टैब।");
+    const v=store["^INDIAVIX"];if(v)L.push(`इंडिया वीआईएक्स ${sp(v.p)}, ${$("#vixLbl").textContent}।`);
+    if($("#advDec").textContent.trim())L.push("निफ्टी पचास में "+$("#advDec").textContent.replace(/▲/,"").replace(/▼/," बढ़े और ").trim().replace(/(\d+)\s+(\d+)/,"$1 बढ़े और $2 गिरे")+"।");
+    L.push("निफ्टी पचास के स्टॉक।");N50.forEach(x=>L.push(qline(x[0],x[1]+".NS")));
+    L.push("बैंक निफ्टी के स्टॉक।");BN.forEach(x=>L.push(qline(x[0],x[1]+".NS")));
+  }else if(t==="heat"){
+    const nm={n50:"निफ्टी पचास",bn:"बैंक निफ्टी",gam:"गामिनी"}[heat.kind];
+    L.push(`हीटमैप, ${nm}।`);
+    const arr=(heat.items||[]).map(it=>({it,q:store[it.sym]})).filter(x=>x.q);
+    if(!arr.length)L.push("हीटमैप का डेटा अभी लोड हो रहा है।");
+    else{
+      const up=arr.filter(x=>x.q.c>0.05).length,dn=arr.filter(x=>x.q.c<-0.05).length,av=arr.reduce((a,b)=>a+b.q.c,0)/arr.length;
+      L.push(`${arr.length} में से ${up} बढ़े और ${dn} गिरे। औसत ${pc(av)}।`);
+      const s=[...arr].sort((a,b)=>b.q.c-a.q.c);
+      L.push("सबसे ज़्यादा बढ़ने वाले।");s.slice(0,5).forEach(x=>L.push(`${x.it.name}, ${pc(x.q.c)}`));
+      L.push("सबसे ज़्यादा गिरने वाले।");s.slice(-5).reverse().forEach(x=>L.push(`${x.it.name}, ${pc(x.q.c)}`));
+      if(heat.kind==="n50"){const gm={};arr.forEach(x=>{(gm[x.it.g]=gm[x.it.g]||[]).push(x.q.c)});
+        L.push("सेक्टर का औसत।");Object.entries(gm).forEach(([g,v])=>L.push(`${g}, ${pc(v.reduce((a,b)=>a+b,0)/v.length)}`))}
+    }
+  }
+  return L.map(speakify);
+}
+
+/* --- TTS --- */
+function pickVoice(){if(!HAS_TTS)return;const v=speechSynthesis.getVoices();
+  VS.voice=v.find(x=>/^hi[-_]IN/i.test(x.lang))||v.find(x=>/^en[-_]IN/i.test(x.lang))||null;
+  VS.hasHi=!!v.find(x=>/^hi[-_]IN/i.test(x.lang))}
+if(HAS_TTS){speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}
+function stopSpeech(){VS.tok++;try{speechSynthesis.cancel()}catch(e){}}
+function speakCur(){
+  const my=++VS.tok;try{speechSynthesis.cancel()}catch(e){}
+  if(VS.idx>=VS.lines.length){VS.mode="idle";VS.idx=0;VS.done=true;ui();return}
+  const u=new SpeechSynthesisUtterance(VS.lines[VS.idx]);
+  u.lang="hi-IN";if(VS.voice)u.voice=VS.voice;u.rate=VS.rate;u.pitch=1;
+  u.onstart=()=>{VS.errs=0};
+  u.onend=()=>{if(my!==VS.tok||VS.mode!=="reading")return;VS.idx++;speakCur()};
+  u.onerror=()=>{if(my!==VS.tok||VS.mode!=="reading")return;
+    if(++VS.errs>3){VS.mode="paused";ui();toast("आवाज़ नहीं चल पाई — फ़ोन की Text-to-speech जाँचें");return}
+    VS.idx++;setTimeout(speakCur,60)};
+  VS.cur=u;ui();
+  setTimeout(()=>{if(my===VS.tok){try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)}},30);
+}
+function play(){
+  if(!HAS_TTS){toast("इस ब्राउज़र में आवाज़ सपोर्ट नहीं है");return}
+  const k=curKey();
+  if(!VS.lines.length||VS.key!==k||VS.done){VS.lines=buildLines();VS.key=k;VS.idx=0;VS.done=false}
+  VS.mode="reading";speakCur();
+}
+function pause(){if(VS.mode!=="reading")return;VS.mode="paused";stopSpeech();ui()}
+function resume(){if(VS.mode==="reading")return;play()}
+function repeatLine(){if(!VS.lines.length||VS.key!==curKey()){play();return}VS.done=false;VS.mode="reading";speakCur()}
+function nextLine(){if(!VS.lines.length||VS.key!==curKey()){play();return}VS.idx=Math.min(VS.idx+1,VS.lines.length-1);VS.mode="reading";speakCur()}
+function prevLine(){if(!VS.lines.length||VS.key!==curKey()){play();return}VS.idx=Math.max(VS.idx-1,0);VS.mode="reading";speakCur()}
+function stopAll(){VS.mode="idle";stopSpeech();VS.idx=0;VS.lines=[];VS.done=false;ui()}
+function setRate(r,restart){
+  VS.rate=Math.round(clamp(r,0.5,2.2)*100)/100;LS.set("bbk_rate",VS.rate);ui();
+  if(restart){if(VS.mode==="reading")speakCur();else play()}
+}
+function voiceTabChanged(){if(VS.mode!=="idle"||VS.lines.length)stopAll()}
+
+/* --- UI --- */
+function ui(msg){
+  $("#vFab").classList.toggle("reading",VS.mode==="reading");
+  $("#vFab").classList.toggle("listening",micOn);
+  $("#vMain i").textContent=VS.mode==="reading"?"⏸":"▶";$("#vMainL").textContent=VS.mode==="reading"?"रुको":VS.mode==="paused"?"चलो":"चलाओ";
+  $("#vRate").textContent=VS.rate.toFixed(2).replace(/0$/,"")+"x";
+  $("#vProg").textContent=VS.lines.length?`${Math.min(VS.idx+1,VS.lines.length)} / ${VS.lines.length}`:"";
+  const ln=$("#vLine");
+  if(VS.done&&VS.mode==="idle")ln.textContent="✔ पढ़ना पूरा हुआ। फिर सुनने के लिए ▶ दबाएँ या “पढ़ो” बोलें।";
+  else if(VS.lines.length)ln.textContent=(VS.mode==="paused"?"⏸ ":"")+VS.lines[Math.min(VS.idx,VS.lines.length-1)];
+  else ln.textContent="▶ दबाएँ, या बोलें “पढ़ो”। मैं इस समय खुले टैब को पढ़ूँगा।";
+  const m=$("#vMic");m.classList.toggle("on",micOn);m.textContent="🎤 आवाज़ से कंट्रोल: "+(micOn?"चालू":"बंद");
+  waveKick();
+  if(HAS_TTS&&VS.hasHi===false)$("#vHint").textContent="⚠ हिंदी आवाज़ नहीं मिली। फ़ोन Settings → Text-to-speech में Hindi voice डाउनलोड करें।";
+}
+$("#vMain").addEventListener("click",()=>{VS.mode==="reading"?pause():resume()});
+$("#vStop").addEventListener("click",stopAll);$("#vNext").addEventListener("click",nextLine);$("#vPrev").addEventListener("click",prevLine);$("#vRep").addEventListener("click",repeatLine);
+$("#vSlow").addEventListener("click",()=>setRate(VS.rate-0.25,VS.mode==="reading"));
+$("#vFast").addEventListener("click",()=>setRate(VS.rate+0.25,VS.mode==="reading"));
+$("#vClose").addEventListener("click",()=>$("#vPanel").classList.remove("open"));
+$("#vMic").addEventListener("click",()=>micOn?stopMic():startMic());
+
+// Draggable floating button
+(function(){
+  const f=$("#vFab");let sx,sy,ox,oy,moved=false,down=false;
+  const pos=LS.get("bbk_fab",null);
+  const place=(x,y)=>{x=clamp(x,4,innerWidth-60);y=clamp(y,4,innerHeight-60);f.style.left=x+"px";f.style.top=y+"px";f.style.right="auto";f.style.bottom="auto"};
+  if(pos)place(pos.x,pos.y);
+  f.addEventListener("pointerdown",e=>{down=true;moved=false;sx=e.clientX;sy=e.clientY;const r=f.getBoundingClientRect();ox=r.left;oy=r.top;f.setPointerCapture(e.pointerId)});
+  f.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)>7)moved=true;if(moved)place(ox+dx,oy+dy)});
+  f.addEventListener("pointerup",()=>{if(!down)return;down=false;
+    if(moved){const r=f.getBoundingClientRect();LS.set("bbk_fab",{x:r.left,y:r.top})}
+    else{$("#vPanel").classList.toggle("open");waveKick()}});
+  addEventListener("resize",()=>{if(f.style.left)place(parseFloat(f.style.left),parseFloat(f.style.top))});
+})();
+
+
+/* --- Waveform (Siri/Gemini जैसी लहर) --- */
+const WV={amp:0,run:false};
+function waveTarget(t){
+  if(VS.mode==="reading")return .34+.42*Math.abs(Math.sin(t/210)*Math.sin(t/530+1))+.14*Math.abs(Math.sin(t/97));
+  if(micOn)return .16+.07*Math.sin(t/380);
+  return .03;
+}
+function waveFrame(t){
+  const c=$("#vWave");
+  if(!c||document.hidden||!$("#vPanel").classList.contains("open")){WV.run=false;return}
+  const dpr=Math.min(window.devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;
+  if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+  const g=c.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const tgt=waveTarget(t);WV.amp+=(tgt-WV.amp)*.12;
+  const col=VS.mode==="reading"?"242,163,58":micOn?"54,211,153":"139,151,176";
+  [{f:1.2,s:.010,a:1,al:.95,lw:2.4},{f:1.9,s:-.013,a:.7,al:.55,lw:1.7},{f:2.8,s:.018,a:.45,al:.35,lw:1.3}].forEach(L=>{
+    g.beginPath();
+    for(let x=0;x<=w;x+=3){const u=x/w,env=Math.pow(Math.sin(Math.PI*u),2),y=h/2+Math.sin(u*Math.PI*2*L.f*2+t*L.s)*WV.amp*L.a*(h/2-4)*env;x?g.lineTo(x,y):g.moveTo(x,y)}
+    g.strokeStyle=`rgba(${col},${L.al})`;g.lineWidth=L.lw;g.lineJoin="round";g.stroke()});
+  if(VS.mode!=="reading"&&!micOn&&Math.abs(WV.amp-tgt)<.004){WV.run=false;return}
+  requestAnimationFrame(waveFrame);
+}
+function waveKick(){if(WV.run||!$("#vPanel").classList.contains("open"))return;WV.run=true;requestAnimationFrame(waveFrame)}
+
+/* --- Voice commands --- */
+const norm=s=>" "+s.toLowerCase().replace(/\u093c/g,"").replace(/[.,!?।'"\-]/g," ").replace(/\s+/g," ").trim()+" ";
+const anyW=(n,l)=>l.some(w=>n.includes(" "+w+" "));
+const W_STOPALL=["band karo","बंद करो","बंद कर दो","बन्द करो","exit","close","band kar do","सब बंद"];
+const W_PAUSE=["ruko","ruk","rukiye","roko","रुको","रुक","रुकिए","रुकिये","रोको","रोक","ठहरो","ठहरिए","stop","pause","wait","चुप","बस","hold"];
+const W_REPEAT=["dobara","दोबारा","दुबारा","फिर से","फिरसे","phir se","phirse","fir se","firse","repeat","again","once more","wapas","वापस","isi line","इसी लाइन","same line","रिपीट","एक बार और","ek baar aur"];
+const W_NEXT=["agla","अगला","अगली","next","skip","aage","आगे","स्किप"];
+const W_PREV=["pichla","पिछला","पिछली","previous","peeche","पीछे","पिछले"];
+const W_FAST=["tez","तेज","tej","fast","faster","jaldi","जल्दी","फास्ट","speed up","तेजी"];
+const W_SLOW=["dheere","धीरे","dhire","slow","slower","aaram","आराम","स्लो","dheeray","धीरे धीरे"];
+const W_NORMAL=["normal","नॉर्मल","सामान्य","samanya"];
+const W_MORE=["bahut","बहुत","very","zyada","ज्यादा","और"];
+const W_GO=["chalo","चलो","jari","जारी","continue","resume","chalu","चालू","shuru","शुरू","start","play","padho","पढ़ो","पढो","पढ़ें","पढ़िए","सुनाओ","sunao","सुनाइए","sunaiye","read","सुनाओ","batao","बताओ"];
+const W_TABS={home:["home","होम"],gamini:["gamini","gemini","गामिनी","जेमिनी","गैमिनी","जैमिनी","गामिनि"],sunny:["sunny","सनी","सन्नी"],heat:["heatmap","heat","हीटमैप","हीट","हिटमैप","heat map","हीट मैप"]};
+function say(t){const e=$("#vHeard");e.textContent=t}
+function runCommand(raw){
+  const n=norm(raw);if(n.trim().length<2)return false;
+  if(W_STOPALL.some(p=>n.includes(" "+p+" "))){stopAll();say("✔ बंद");return true}
+  if(anyW(n,W_PAUSE)){pause();say("✔ रुका");return true}
+  if(anyW(n,W_REPEAT)){repeatLine();say("✔ वही लाइन दोबारा");return true}
+  if(anyW(n,W_PREV)){prevLine();say("✔ पिछली लाइन");return true}
+  if(anyW(n,W_NEXT)){nextLine();say("✔ अगली लाइन");return true}
+  const fast=anyW(n,W_FAST),slow=anyW(n,W_SLOW),more=anyW(n,W_MORE);
+  if(fast||slow){setRate(VS.rate+(fast?1:-1)*(more?0.5:0.25),true);say(fast?"✔ तेज़":"✔ धीरे");return true}
+  if(anyW(n,W_NORMAL)){setRate(1,true);say("✔ सामान्य स्पीड");return true}
+  for(const [t,w] of Object.entries(W_TABS)){
+    if(anyW(n,w)){closeSheet();const b=document.querySelector(`nav.tabs button[data-tab="${t}"]`);if(b)b.click();setTimeout(play,60);say("✔ "+t+" पढ़ रहा हूँ");return true}}
+  if(anyW(n,W_GO)){resume();say("✔ चालू");return true}
+  return false;
+}
+
+/* --- Mic (continuous, auto-restart) --- */
+let micOn=false,rec=null,recSession=0,handled=new Set();
+function startRec(){
+  if(!SR||rec)return;
+  const r=new SR();r.lang="hi-IN";r.continuous=true;r.interimResults=true;r.maxAlternatives=3;
+  r.onstart=()=>{recSession++;handled.clear()};
+  r.onresult=e=>{
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const key=recSession+"_"+i;if(handled.has(key))continue;
+      const res=e.results[i],alts=[];for(let k=0;k<res.length;k++)alts.push(res[k].transcript);
+      say("सुना: "+alts[0]);
+      for(const a of alts){if(runCommand(a)){handled.add(key);break}}}};
+  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){micOn=false;LS.set("bbk_mic",false);ui();toast("माइक की अनुमति दें (ब्राउज़र सेटिंग)")}};
+  r.onend=()=>{if(rec===r)rec=null;if(micOn)setTimeout(()=>{if(micOn&&!rec)startRec()},250)};
+  rec=r;try{r.start()}catch(e){rec=null}
+}
+function startMic(){if(!SR){toast("इस ब्राउज़र में आवाज़ पहचान नहीं है — Chrome इस्तेमाल करें");return}micOn=true;LS.set("bbk_mic",true);startRec();ui();say("🎤 सुन रहा हूँ… बोलें: रुको / दोबारा / तेज़ / धीरे")}
+function stopMic(){micOn=false;LS.set("bbk_mic",false);try{rec&&rec.stop()}catch(e){}rec=null;ui();say("")}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(VS.mode==="reading")pause()}});
+
 /* ---------- शुरुआत ---------- */
-autoLabel();renderCal();
+autoLabel();renderCal();ui();
 paintGamini();paintStocks();computeSentiment();   // cache से तुरंत दिखाओ
 if(Object.keys(store).length)setStatus("warn","कैश्ड डेटा • अपडेट हो रहा है…");
 cycle(false).then(loop);
 </script>
 </body>
-</html>
+  </html>
