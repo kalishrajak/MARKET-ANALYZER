@@ -144,6 +144,29 @@ textarea{width:100%;min-height:130px;background:var(--panel2);border:1px solid v
 .vfab .bars i:nth-child(2){animation-delay:.12s}.vfab .bars i:nth-child(3){animation-delay:.24s}.vfab .bars i:nth-child(4){animation-delay:.36s}.vfab .bars i:nth-child(5){animation-delay:.48s}
 @keyframes bar{0%,100%{height:6px}50%{height:24px}}
 .vfab.reading .ic{display:none}.vfab.reading .bars{display:flex}
+
+.liq .liqbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.liq .liqbar select{background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 10px;font-size:13px;flex:1 1 150px;min-width:0}
+.liq .liqbar .rf{background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:8px;width:40px;height:38px;font-size:17px;cursor:pointer}
+.liq .seg{margin:0}
+.lleg{height:12px;border-radius:6px;background:linear-gradient(90deg,#fbfbe0,#f3ee7a,#c9e24a,#52bb6c,#1f8f8a,#2d4f8b,#3a1f6e);margin-top:6px}
+.lwrap{position:relative;background:#f7f8fa;border-radius:10px;overflow:hidden;margin-top:8px}
+.lwrap canvas{display:block;width:100%;height:340px;touch-action:pan-y}
+.ltip{position:absolute;pointer-events:none;background:#111;color:#fff;font-size:12px;padding:5px 8px;border-radius:7px;display:none;white-space:nowrap;z-index:3}
+.ltime{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);padding:4px 58px 0 4px}
+.kh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:14px 0 6px}
+.kh .d{width:9px;height:9px;border-radius:50%}
+.kl{display:grid;grid-template-columns:62px 1fr 74px 64px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.kl .kb{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.kl .kb i{display:block;height:100%;border-radius:3px}
+.kl .kv{text-align:right;font-weight:600}.kl .kc{text-align:right;font-size:12px}
+.mo .tot{font-size:26px;font-weight:800;margin:2px 0 8px}
+.mo .two{display:flex;height:9px;border-radius:5px;overflow:hidden;gap:3px}
+.mo .two i{display:block;height:100%}
+.mo .lb{display:flex;justify-content:space-between;margin-top:8px;font-size:13px}
+.lcalc{margin-top:12px;font-size:13px;color:var(--mut);line-height:1.6}
+.lcalc summary{cursor:pointer;color:var(--amb);font-weight:600}
+.lcalc code{background:var(--panel2);padding:1px 5px;border-radius:4px;color:var(--tx)}
 </style>
 </head>
 <body>
@@ -243,6 +266,18 @@ textarea{width:100%;min-height:130px;background:var(--panel2);border:1px solid v
     <div id="heat"></div>
     <div class="legend"><i style="background:hsl(355,75%,42%)"></i><i style="background:hsl(355,60%,32%)"></i><i style="background:hsl(220,10%,38%)"></i><i style="background:hsl(150,50%,28%)"></i><i style="background:hsl(150,65%,38%)"></i></div>
     <div class="barlab note"><span>−3% या ज़्यादा गिरावट</span><span>0</span><span>+3% या ज़्यादा तेज़ी</span></div>
+
+    <div class="card" id="liqCard" style="margin-top:14px">
+      <h2>💥 Liquidation Map (अनुमानित) — बाज़ार के साथ लाइव</h2>
+      <div class="seg" id="liqSeg">
+        <button class="on" data-s="^NSEI" data-n="Nifty 50">Nifty 50</button>
+        <button data-s="^NSEBANK" data-n="Bank Nifty">Bank Nifty</button>
+        <button data-s="^BSESN" data-n="Sensex">Sensex</button>
+        <button data-s="" data-n="" id="liqPick" style="display:none"></button>
+      </div>
+      <div id="liqMain"></div>
+      <p class="note" style="margin-top:10px">किसी स्टॉक के बॉक्स पर टैप करें — उसके डिटेल के अंदर उसका अपना Liquidation Map भी खुलेगा। चुना हुआ स्टॉक यहाँ भी जुड़ जाएगा।</p>
+    </div>
     <p class="note">बॉक्स का साइज़ ≈ इंडेक्स में वेटेज (अनुमानित)। Gamini 32 में 2x वेटेज वाले बॉक्स बड़े हैं। किसी भी बॉक्स पर टैप करें — पूरा डिटेल, चार्ट, ऊपर/नीचे जाने के कारण और ताज़ा ख़बरें दिखेंगी।</p>
   </section>
 </main>
@@ -663,7 +698,7 @@ async function getJSON(base){
 }
 const cleanHTML=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let detailTok=0;
-function closeSheet(){$("#sheet").classList.remove("open");$("#sheetbg").classList.remove("open");detailTok++}
+function closeSheet(){$("#sheet").classList.remove("open");$("#sheetbg").classList.remove("open");detailTok++;if(sheetLiq){sheetLiq.destroy();sheetLiq=null}}
 $("#shX").addEventListener("click",closeSheet);$("#sheetbg").addEventListener("click",closeSheet);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 function groupOf(sym){
@@ -700,6 +735,8 @@ function spark(closes,prev,up){
 }
 async function openDetail(sym,name){
   const tok=++detailTok,group=groupOf(sym);
+  if(sheetLiq){sheetLiq.destroy();sheetLiq=null}
+  setPick(sym,name||sym);
   $("#shTitle").textContent=name||sym;$("#shSym").textContent=sym+(group?"  •  "+group:"");
   const q0=store[sym];
   $("#shHead").innerHTML=q0?`<div class="bigp num">${fmt(q0.p)}</div><div class="chg num ${sgn(q0.c)}">${q0.c>=0?"▲ +":"▼ "}${fmt(q0.c)}%</div>`:"";
@@ -723,8 +760,9 @@ async function openDetail(sym,name){
   }
   const why=analyze(sym,q,meta,group);
   h+=`<div class="sh2">${q.c>=0?"यह क्यों बढ़ रहा है?":"यह क्यों गिर रहा है?"} (ऑटो-विश्लेषण)</div><ul class="why">${why.map(x=>`<li>${cleanHTML(x)}</li>`).join("")||"<li>कारण निकालने लायक डेटा अभी नहीं है।</li>"}</ul>`;
-  h+=`<div class="sh2">ताज़ा ख़बरें</div><div class="news" id="newsBox"></div><p class="note">ध्यान दें: ऊपर का विश्लेषण सिर्फ़ मार्केट-डेटा की तुलना पर आधारित है। असली कारण (नतीजे, ऑर्डर, नीति आदि) अक्सर ख़बरों में होता है — नीचे की हेडलाइंस देखें। यह निवेश सलाह नहीं है।</p>`;
+  h+=`<div class="sh2">💥 Liquidation Map (अनुमानित)</div><div id="liqSheet"></div><div class="sh2">ताज़ा ख़बरें</div><div class="news" id="newsBox"></div><p class="note">ध्यान दें: ऊपर का विश्लेषण सिर्फ़ मार्केट-डेटा की तुलना पर आधारित है। असली कारण (नतीजे, ऑर्डर, नीति आदि) अक्सर ख़बरों में होता है — नीचे की हेडलाइंस देखें। यह निवेश सलाह नहीं है।</p>`;
   $("#shBody").innerHTML=h;
+  mountSheetLiq(sym,name||sym);
   const nb=$("#newsBox"),news=(nj&&nj.news)||[];
   if(!news.length)nb.innerHTML='<p class="note">अभी ख़बरें नहीं मिलीं।</p>';
   else news.slice(0,6).forEach(n=>{const a=document.createElement("a");a.href=n.link;a.target="_blank";a.rel="noopener noreferrer";
@@ -739,6 +777,171 @@ $("#heat").addEventListener("click",e=>{const t=e.target.closest(".hm");if(!t)re
 $("#gBody").addEventListener("click",e=>{if(e.target.closest(".lock"))return;const tr=e.target.closest("tr[data-i]");if(!tr)return;
   const r=IND[+tr.dataset.i];openDetail(r[3],r[0])});
 
+
+
+/* ---------- Liquidation Map (अनुमानित मॉडल) ---------- */
+const LIQ_PRESETS={
+  normal:{n:"Normal (3x–20x)",t:[[3,.15],[5,.30],[10,.35],[20,.20]]},
+  cons:{n:"Conservative (2x–5x)",t:[[2,.30],[3,.40],[5,.30]]},
+  aggr:{n:"Aggressive (10x–50x)",t:[[10,.30],[20,.30],[30,.25],[50,.15]]}};
+const LIQ_RANGES={"1D":["5m","1d"],"5D":["15m","5d"],"1M":["1h","1mo"],"3M":["1d","3mo"]};
+const LIQ_MM=0.004,LIQ_SHARE=0.15;
+const liqCache={},liqs=new Set();
+let heatLiq=null,sheetLiq=null,lastPick=null;
+const LSTOPS=[[0,[251,251,240,0]],[.06,[246,242,150,150]],[.2,[243,238,110,235]],[.38,[190,226,60,255]],[.55,[70,186,110,255]],[.72,[30,143,138,255]],[.87,[45,79,139,255]],[1,[58,31,110,255]]];
+const LUT=(()=>{const a=[];for(let k=0;k<256;k++){const t=k/255;let c=LSTOPS[LSTOPS.length-1][1];
+  for(let i=1;i<LSTOPS.length;i++){if(t<=LSTOPS[i][0]){const p=LSTOPS[i-1],q=LSTOPS[i],u=(t-p[0])/(q[0]-p[0]||1);c=p[1].map((x,j)=>x+(q[1][j]-x)*u);break}}
+  a.push(c)}return a})();
+function niceStep(r,n){const raw=r/n,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+function parseCandles(j){
+  const r=j&&j.chart&&j.chart.result&&j.chart.result[0];if(!r||!r.timestamp||!r.indicators)return null;
+  const q=r.indicators.quote[0],C={t:[],o:[],h:[],l:[],c:[],v:[]};
+  r.timestamp.forEach((ts,i)=>{const o=q.open[i],hh=q.high[i],l=q.low[i],c=q.close[i];if(o==null||hh==null||l==null||c==null)return;
+    C.t.push(ts);C.o.push(o);C.h.push(hh);C.l.push(l);C.c.push(c);C.v.push((q.volume&&q.volume[i])||0)});
+  return C.c.length>5?C:null;
+}
+function liqCompute(C,preset){
+  const N=C.c.length,price=C.c[N-1],P=LIQ_PRESETS[preset].t;
+  let lo=Infinity,hi=-Infinity;for(let i=0;i<N;i++){if(C.l[i]<lo)lo=C.l[i];if(C.h[i]>hi)hi=C.h[i]}
+  const ymin=Math.min(lo,price)*0.93,ymax=Math.max(hi,price)*1.07,M=90,step=(ymax-ymin)/M;
+  const hasVol=C.v.reduce((a,b)=>a+b,0)>0,diff=new Float64Array(M*(N+1));
+  for(let i=0;i<N;i++){
+    const tp=(C.h[i]+C.l[i]+C.c[i])/3,rg=C.h[i]-C.l[i];
+    const turn=hasVol?C.v[i]*tp:(rg/C.c[i]*1000+0.3);
+    const base=turn*LIQ_SHARE,b=clamp((C.c[i]-C.o[i])/(rg||1e-9),-1,1),fl=0.5+0.2*b;
+    const ents=[[(C.l[i]+tp)/2,.25],[tp,.5],[(C.h[i]+tp)/2,.25]];
+    for(const [L,w] of P)for(const [ep,ew] of ents){
+      const amt=base*w*ew;
+      let liq=ep*(1-1/L+LIQ_MM),bin=Math.floor((liq-ymin)/step);
+      if(bin>=0&&bin<M){let k=i+1;while(k<N&&C.l[k]>liq)k++;const a=amt*fl;diff[bin*(N+1)+i]+=a;diff[bin*(N+1)+k]-=a}
+      liq=ep*(1+1/L-LIQ_MM);bin=Math.floor((liq-ymin)/step);
+      if(bin>=0&&bin<M){let k=i+1;while(k<N&&C.h[k]<liq)k++;const a=amt*(1-fl);diff[bin*(N+1)+i]+=a;diff[bin*(N+1)+k]-=a}
+    }
+  }
+  const grid=new Float32Array(M*N),last=new Float32Array(M);let max=0,maxLast=0;
+  for(let b=0;b<M;b++){let s=0;for(let j=0;j<N;j++){s+=diff[b*(N+1)+j];const v=s>1e-9?s:0;grid[b*N+j]=v;if(v>max)max=v}
+    last[b]=grid[b*N+N-1];if(last[b]>maxLast)maxLast=last[b]}
+  return{N,M,ymin,ymax,step,grid,last,max,maxLast,price,hasVol};
+}
+function makeLiq(root,sym0,name0){
+  const st={sym:sym0,name:name0,rg:"1D",preset:LS.get("bbk_liq_preset","normal"),C:null,res:null,fetched:0,tok:0,dead:false,loading:false};
+  const ctl={lines:[]};
+  root.innerHTML=`<div class="liq">
+   <div class="liqbar"><div class="seg lr">${Object.keys(LIQ_RANGES).map(k=>`<button data-r="${k}" class="${k===st.rg?"on":""}">${k}</button>`).join("")}</div>
+    <select class="lp">${Object.entries(LIQ_PRESETS).map(([k,v])=>`<option value="${k}" ${k===st.preset?"selected":""}>लीवरेज: ${v.n}</option>`).join("")}</select>
+    <button class="rf" aria-label="Refresh">⟳</button></div>
+   <div class="note lstat">लोड हो रहा है…</div>
+   <div class="lleg"></div><div class="barlab note"><span>0</span><span class="lmax"></span></div>
+   <div class="lwrap"><canvas class="lc"></canvas><div class="ltip"></div></div>
+   <div class="ltime"></div>
+   <div class="kh"><i class="d" style="background:#e0455c"></i>Above · short liquidations <small>(ऊपर: शॉर्ट वालों के स्टॉप-आउट)</small></div><div class="klA"></div>
+   <div class="kh"><i class="d" style="background:#2fb36f"></i>Below · long liquidations <small>(नीचे: लॉन्ग वालों के स्टॉप-आउट)</small></div><div class="klB"></div>
+   <div class="kh" style="margin-top:16px">Market overview</div>
+   <div class="mo"><div class="note">Open liquidation levels (कुल)</div><div class="tot num">–</div><div class="two"><i style="background:#2fb36f;width:50%"></i><i style="background:#e0455c;flex:1"></i></div>
+    <div class="lb"><span class="up">Longs (नीचे) <b class="lL num">–</b></span><span class="dn">Shorts (ऊपर) <b class="lS num">–</b></span></div></div>
+   <details class="lcalc"><summary>गणना कैसे होती है? (Calculation)</summary>
+    <p>भारतीय एक्सचेंज असली “liquidation डेटा” नहीं देते, इसलिए यह <b>अनुमानित मॉडल</b> है (क्रिप्टो heatmaps भी यही तरीका अपनाते हैं):</p>
+    <p>1) हर कैंडल में ट्रेड हुआ वॉल्यूम × भाव = turnover; इसका लगभग 15% लीवरेज्ड पोज़ीशन माना।<br>
+    2) कैंडल की बनावट से लॉन्ग/शॉर्ट बँटवारा: हरी कैंडल → लॉन्ग ज़्यादा, लाल → शॉर्ट ज़्यादा (30%–70%)।<br>
+    3) हर लीवरेज L के लिए: <code>Long liq = Entry × (1 − 1/L + 0.4%)</code> और <code>Short liq = Entry × (1 + 1/L − 0.4%)</code>।<br>
+    4) हर लेवल का वज़न चुने गए लीवरेज मॉडल के हिसाब से; जब भाव उस लेवल को छू ले, वह लेवल <b>हट जाता है</b> (liquidate हो गया)।<br>
+    5) नतीजा: बचे हुए लेवल रंग में दिखते हैं — गहरा रंग = ज़्यादा पोज़ीशन। भाव के ऊपर वाले = शॉर्ट, नीचे वाले = लॉन्ग।<br>
+    इंडेक्स (Nifty/Bank Nifty) में वॉल्यूम नहीं मिलता, तब कैंडल की रेंज से वज़न निकाला जाता है और वैल्यू “pts” स्कोर में दिखती है।</p>
+    <p>यह सिर्फ़ शैक्षिक अनुमान है, असली ऑर्डर-बुक नहीं और निवेश सलाह नहीं।</p></details>
+  </div>`;
+  const $q=s=>root.querySelector(s),cv=$q(".lc"),tip=$q(".ltip");
+  const isIN=s=>/\.NS$|^\^(NSE|BSE|CNX|INDIA)/.test(s);
+  const unitOf=r=>r.hasVol?(isIN(st.sym)?{u:1e7,l:" Cr"}:{u:1e6,l:" M"}):{u:Math.max(r.maxLast,1e-9)/100,l:" pts"};
+  const fvOf=r=>{const U=unitOf(r);return v=>{const x=v/U.u;return(x>=100?Math.round(x).toLocaleString("en-IN"):x.toFixed(x>=10?0:1))+U.l}};
+  const price=p=>fmt(p,p>=1000?0:2);
+  function topLevels(r,side,k){
+    const a=[];for(let b=0;b<r.M;b++){const p=r.ymin+(b+.5)*r.step;if((side>0&&p>r.price)||(side<0&&p<r.price)){if(r.last[b]>0)a.push({b,p,v:r.last[b]})}}
+    a.sort((x,y)=>y.v-x.v);const o=[];for(const z of a){if(o.every(q=>Math.abs(q.b-z.b)>2))o.push(z);if(o.length>=k)break}
+    return o.sort((x,y)=>y.p-x.p);
+  }
+  function panels(r){
+    const fv=fvOf(r),A=topLevels(r,1,4),B=topLevels(r,-1,3),mx=Math.max(1e-9,...A.map(x=>x.v),...B.map(x=>x.v));
+    const row=(x,col)=>{const pct=(x.p/r.price-1)*100;return`<div class="kl"><span class="num">${price(x.p)}</span><span class="kb"><i style="width:${Math.max(4,x.v/mx*100)}%;background:${col}"></i></span><span class="kv num">${fv(x.v)}</span><span class="kc num ${pct>=0?"up":"dn"}">${pct>=0?"+":""}${pct.toFixed(2)}%</span></div>`};
+    $q(".klA").innerHTML=A.map(x=>row(x,"#d6405a")).join("")||'<div class="note">ऊपर कोई खुला लेवल नहीं</div>';
+    $q(".klB").innerHTML=B.map(x=>row(x,"#2fa56a")).join("")||'<div class="note">नीचे कोई खुला लेवल नहीं</div>';
+    let L=0,S=0;for(let b=0;b<r.M;b++){const p=r.ymin+(b+.5)*r.step;if(p<r.price)L+=r.last[b];else S+=r.last[b]}
+    const T=L+S||1;$q(".tot").textContent=fv(L+S);
+    const two=$q(".two");two.children[0].style.width=(L/T*100)+"%";
+    $q(".lL").textContent=fv(L)+" "+Math.round(L/T*100)+"%";$q(".lS").textContent=fv(S)+" "+Math.round(S/T*100)+"%";
+    $q(".lmax").textContent=fv(r.max);
+    ctl.lines=[`${st.name} का लिक्विडेशन मैप, अनुमानित।`,
+      A.length?`ऊपर सबसे नज़दीकी शॉर्ट लिक्विडेशन लेवल ${sp(Math.round(A[A.length-1].p))}, यानी ${sp(Math.abs((A[A.length-1].p/r.price-1)*100))} प्रतिशत ऊपर।`:"",
+      B.length?`नीचे सबसे नज़दीकी लॉन्ग लिक्विडेशन लेवल ${sp(Math.round(B[0].p))}, यानी ${sp(Math.abs((B[0].p/r.price-1)*100))} प्रतिशत नीचे।`:"",
+      `कुल खुले लेवल में ${Math.round(L/T*100)} प्रतिशत लॉन्ग और ${Math.round(S/T*100)} प्रतिशत शॉर्ट।`].filter(Boolean).map(speakify);
+  }
+  function draw(r){
+    const C=st.C,dpr=Math.min(window.devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+    const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+    g.fillStyle="#f7f8fa";g.fillRect(0,0,W,H);
+    const AX=58,pw=W-AX,ph=H,oc=document.createElement("canvas");oc.width=r.N;oc.height=r.M;
+    const ox=oc.getContext("2d"),im=ox.createImageData(r.N,r.M),d=im.data,mx=r.max||1;
+    for(let b=0;b<r.M;b++){const y=r.M-1-b;for(let j=0;j<r.N;j++){const v=r.grid[b*r.N+j];if(v<=0)continue;
+      const c=LUT[Math.min(255,Math.round(Math.pow(v/mx,0.55)*255))],o=(y*r.N+j)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=c[3]}}
+    ox.putImageData(im,0,0);g.imageSmoothingEnabled=false;g.drawImage(oc,0,0,r.N,r.M,0,0,pw,ph);
+    const Y=v=>(r.ymax-v)/(r.ymax-r.ymin)*ph;
+    g.font="12px ui-monospace,Menlo,Consolas,monospace";g.fillStyle="#5b6577";g.textBaseline="middle";
+    const ts=niceStep(r.ymax-r.ymin,6);
+    for(let v=Math.ceil(r.ymin/ts)*ts;v<r.ymax;v+=ts){const y=Y(v);if(y<8||y>H-8)continue;g.fillText(Math.round(v).toLocaleString("en-IN"),pw+8,y)}
+    g.beginPath();g.strokeStyle="#111";g.lineWidth=1.5;g.lineJoin="round";
+    C.c.forEach((c,i)=>{const x=(i+.5)/r.N*pw,y=Y(c);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+    const py=clamp(Y(r.price),11,H-11);g.setLineDash([4,4]);g.strokeStyle="#7b8499";g.lineWidth=1;g.beginPath();g.moveTo(0,py);g.lineTo(pw,py);g.stroke();g.setLineDash([]);
+    g.fillStyle="#111";g.beginPath();g.roundRect?g.roundRect(pw+2,py-11,AX-4,22,6):g.rect(pw+2,py-11,AX-4,22);g.fill();
+    g.fillStyle="#fff";g.fillText(price(r.price),pw+6,py);
+    const n=C.t.length,idx=[0,Math.floor(n/3),Math.floor(2*n/3),n-1];
+    const fmtT=t=>{const dt=new Date(t*1000);return(st.rg==="1M"||st.rg==="3M")?dt.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short"}):dt.toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})};
+    $q(".ltime").innerHTML=idx.map(i=>`<span>${fmtT(C.t[i])}</span>`).join("");
+    cv._geo={pw,ph,r};
+  }
+  function render(){
+    if(!st.C)return;
+    const r=liqCompute(st.C,st.preset);st.res=r;draw(r);panels(r);
+    $q(".lstat").textContent=`${st.name} • ${st.C.c.length} कैंडल • ${r.hasVol?"वॉल्यूम आधारित":"रेंज आधारित (इंडेक्स में वॉल्यूम नहीं)"} • अपडेट ${new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}`;
+  }
+  function applyLive(){const q=store[st.sym];if(!q||!st.C)return;const n=st.C.c.length-1;st.C.c[n]=q.p;if(q.p>st.C.h[n])st.C.h[n]=q.p;if(q.p<st.C.l[n])st.C.l[n]=q.p}
+  async function load(force,silent){
+    const key=st.sym+"|"+st.rg,ch=liqCache[key];
+    if(!force&&ch&&Date.now()-ch.t<60000){st.C=ch.C;st.fetched=ch.t;applyLive();render();return}
+    if(st.loading&&silent)return;
+    const my=++st.tok;st.loading=true;if(!silent)$q(".lstat").textContent="डेटा लोड हो रहा है…";
+    const [iv,rg]=LIQ_RANGES[st.rg];
+    const j=await getJSON(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(st.sym)}?interval=${iv}&range=${rg}`);
+    if(st.dead||my!==st.tok)return;st.loading=false;
+    const C=parseCandles(j);
+    if(!C){if(!st.C)$q(".lstat").textContent="इस समय कैंडल डेटा नहीं मिला। थोड़ी देर बाद ⟳ दबाएँ (या Worker URL सेट करें)।";return}
+    liqCache[key]={C,t:Date.now()};st.C=C;st.fetched=Date.now();applyLive();render();
+  }
+  root.addEventListener("click",e=>{
+    const b=e.target.closest(".lr button");
+    if(b){root.querySelectorAll(".lr button").forEach(x=>x.classList.toggle("on",x===b));st.rg=b.dataset.r;st.C=null;load(false);return}
+    if(e.target.closest(".rf")){load(true)}});
+  $q(".lp").addEventListener("change",e=>{st.preset=e.target.value;LS.set("bbk_liq_preset",st.preset);render()});
+  function showTip(e){const gm=cv._geo;if(!gm)return;const rc=cv.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
+    if(x<0||x>gm.pw||y<0||y>gm.ph){tip.style.display="none";return}
+    const r=gm.r,col=Math.min(r.N-1,Math.floor(x/gm.pw*r.N)),p=r.ymax-y/gm.ph*(r.ymax-r.ymin),bin=Math.floor((p-r.ymin)/r.step);
+    const v=bin>=0&&bin<r.M?r.grid[bin*r.N+col]:0;
+    tip.textContent=`${price(p)} • ${v>0?fvOf(r)(v):"खाली"}`;tip.style.display="block";
+    tip.style.left=clamp(x-40,4,gm.pw-110)+"px";tip.style.top=clamp(y-34,4,gm.ph-30)+"px"}
+  cv.addEventListener("pointermove",showTip);cv.addEventListener("pointerdown",showTip);
+  cv.addEventListener("pointerleave",()=>{tip.style.display="none"});
+  const onResize=()=>{if(st.res&&root.getClientRects().length)draw(st.res)};window.addEventListener("resize",onResize);
+  ctl.tick=()=>{if(st.dead||!root.getClientRects().length)return;
+    if(!st.C||Date.now()-st.fetched>60000){load(true,true)}else{applyLive();render()}};
+  ctl.setSymbol=(s,n)=>{st.sym=s;st.name=n;st.C=null;st.res=null;load(false)};
+  ctl.destroy=()=>{st.dead=true;liqs.delete(ctl);window.removeEventListener("resize",onResize);root.innerHTML=""};
+  liqs.add(ctl);load(false);return ctl;
+}
+setInterval(()=>{if(!document.hidden)liqs.forEach(c=>c.tick())},15000);
+function mountHeatLiq(){if(!heatLiq)heatLiq=makeLiq($("#liqMain"),"^NSEI","Nifty 50")}
+function mountSheetLiq(sym,name){const r=$("#liqSheet");if(!r)return;if(sheetLiq)sheetLiq.destroy();sheetLiq=makeLiq(r,sym,name)}
+function setPick(sym,name){lastPick={sym,name};const b=$("#liqPick");b.style.display="";b.dataset.s=sym;b.dataset.n=name;b.textContent="📌 "+name.slice(0,18)}
+$("#liqSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset.s)return;
+  $$("#liqSeg button").forEach(x=>x.classList.toggle("on",x===b));mountHeatLiq();heatLiq.setSymbol(b.dataset.s,b.dataset.n)});
 
 /* ---------- Connection test ---------- */
 async function testRoutes(){
@@ -764,7 +967,7 @@ $$("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{
   window.scrollTo(0,0);
   if(typeof voiceTabChanged==="function")voiceTabChanged();
   if(b.dataset.tab==="sunny"){paintStocks();refreshStocks(false).catch(()=>{})}
-  if(b.dataset.tab==="heat"){buildHeat();paintHeat();refreshStocks(false).catch(()=>{})}
+  if(b.dataset.tab==="heat"){buildHeat();paintHeat();refreshStocks(false).catch(()=>{});mountHeatLiq()}
 }));
 $("#menuBtn").addEventListener("click",e=>{e.stopPropagation();$("#menu").classList.toggle("open")});
 document.addEventListener("click",()=>$("#menu").classList.remove("open"));
@@ -804,6 +1007,7 @@ function buildLines(){
     L.push($("#shTitle").textContent+" का डिटेल।");
     if(q)L.push(`कीमत ${sp(q.p)}, ${pc(q.c)}।`);
     $$("#shBody .why li").forEach(li=>L.push(li.textContent));
+    if(sheetLiq&&sheetLiq.lines&&sheetLiq.lines.length)sheetLiq.lines.forEach(x=>L.push(x));
     const ns=$$("#shBody .news a");if(ns.length){L.push("ताज़ा ख़बरें।");ns.forEach(a=>L.push(a.firstChild.textContent))}
     if(L.length<3)L.push("पूरा डिटेल अभी लोड हो रहा है, थोड़ी देर बाद फिर बोलें।");
     return L.map(speakify);
@@ -844,6 +1048,7 @@ function buildLines(){
         L.push("सेक्टर का औसत।");Object.entries(gm).forEach(([g,v])=>L.push(`${g}, ${pc(v.reduce((a,b)=>a+b,0)/v.length)}`))}
     }
   }
+  if(t==="heat"&&heatLiq&&heatLiq.lines&&heatLiq.lines.length)heatLiq.lines.forEach(x=>L.push(x));
   return L.map(speakify);
 }
 
@@ -1003,4 +1208,4 @@ if(Object.keys(store).length)setStatus("warn","कैश्ड डेटा • 
 cycle(false).then(loop);
 </script>
 </body>
-  </html>
+</html>
