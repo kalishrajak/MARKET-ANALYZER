@@ -446,7 +446,7 @@ async function refreshSyms(syms){
   for(let i=0;i<todo.length;i+=12)chunks.push(todo.slice(i,i+12));
   let ok=0,missing=[];
   await Promise.all(chunks.map(async ch=>{const out=await fetchBatch(ch);ch.forEach(s=>{if(out[s]){store[s]=out[s];ok++}else missing.push(s)})}));
-  if(missing.length&&missing.length<=20&&ok>0){const r=await pool(missing,4,()=>{});ok+=r.ok;missing=missing.slice(r.ok)}
+  if(missing.length){const r=await pool(missing.slice(0,70),6,()=>{});ok+=r.ok}
   LS.set("bbk_quotes",store);
   return {ok,fail:todo.length-ok};
 }
