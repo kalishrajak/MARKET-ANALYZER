@@ -1288,6 +1288,199 @@ cycle(false).then(loop);
     b.addEventListener("click", askClaude);
   }
 })();
-                                </script>
+                                </script><script>
+/* Aaj majboot / kamzor stocks box. Ise </body> ke theek upar paste karein. */
+(function () {
+  var home = document.getElementById("tab-home");
+  if (!home) return;
+
+  /* FII holding % (filing ka data, har 3 mahine mein yahan badlein) */
+  var FII = { ICICIBANK: 50.4, SHRIRAMFIN: 55.7, HDFCBANK: 39.4, AXISBANK: 38.1, APOLLOHOSP: 43.2, BHARTIARTL: 25.4,
+              APLAPOLLO: 34.2, "360ONE": 56, URBANCO: 50.5, REDINGTON: 62, FIVESTAR: 43.5, APTUS: 30, GESHIP: 30 };
+
+  /* Mid aur small cap ki list: [naam, NSE symbol]. Apni marzi se jodein */
+  var LISTS = {
+    Large: N50,
+    Mid: [["APL Apollo Tubes", "APLAPOLLO"], ["360 One WAM", "360ONE"], ["Urban Company", "URBANCO"]],
+    Small: [["Redington", "REDINGTON"], ["Great Eastern Shipping", "GESHIP"], ["Aptus Value Housing", "APTUS"], ["Five-Star Business", "FIVESTAR"]]
+  };
+  var tab = "Large", busyBox = false;
+
+  home.insertAdjacentHTML("beforeend",
+    '<div class="card"><h2>Aaj majboot aur kamzor stocks</h2>' +
+    '<div class="seg" id="sbSeg"><button class="on" data-k="Large">Large</button><button data-k="Mid">Mid</button><button data-k="Small">Small</button></div>' +
+    '<div class="note" id="sbTime">Load ho raha hai…</div><div id="sbList"></div>' +
+    '<p class="note">Sirf aaj ke price badlav par. Yeh agle din ki bhavishyavani nahi hai.</p></div>');
+
+  function row(x) {
+    var fii = FII[x.s] ? "FII " + FII[x.s] + "%" : "";
+    return '<button data-sym="' + x.s + '.NS" data-name="' + x.n + '" style="display:flex;width:100%;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--tx);padding:9px 0;font-size:14px;cursor:pointer">' +
+      '<span style="flex:1">' + x.n + ' <small class="note">' + fii + '</small></span>' +
+      '<b class="num ' + sgn(x.q.c) + '">' + (x.q.c >= 0 ? "+" : "") + fmt(x.q.c) + '%</b></button>';
+  }
+
+  function draw() {
+    var all = LISTS[tab].map(function (x) { return { n: x[0], s: x[1], q: store[x[1] + ".NS"] }; })
+      .filter(function (x) { return x.q; })
+      .sort(function (a, b) { return b.q.c - a.q.c; });
+    var up = all.filter(function (x) { return x.q.c > 0; }).slice(0, 3);
+    var dn = all.filter(function (x) { return x.q.c < 0; }).slice(-3).reverse();
+    var none = '<div class="note">Koi nahi</div>';
+    document.getElementById("sbList").innerHTML =
+      '<p class="up"><b>Aaj majboot</b></p>' + (up.map(row).join("") || none) +
+      '<p class="dn"><b>Aaj kamzor</b></p>' + (dn.map(row).join("") || none);
+
+    var el = document.getElementById("sbTime");
+    if (!all.length) { el.textContent = "Data abhi nahi mila"; return; }
+    var oldest = Math.min.apply(null, all.map(function (x) { return x.q.t; }));
+    var now = istNow(), m = now.getHours() * 60 + now.getMinutes();
+    var open = now.getDay() > 0 && now.getDay() < 6 && m >= 555 && m <= 930;
+    el.textContent = (Date.now() - oldest > 600000 ? "⚠ Data purana hai. " : "") +
+      (open ? "" : "Market band hai, pichhle session ka badlav. ") +
+      "Data liya: " + new Date(oldest).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function update() {
+    draw();
+    if (busyBox || document.hidden || !home.classList.contains("active")) return;
+    busyBox = true;
+    refreshSyms(LISTS[tab].map(function (x) { return x[1] + ".NS"; }))
+      .then(draw).finally(function () { busyBox = false; });
+  }
+
+  document.getElementById("sbSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    tab = b.dataset.k;
+    busyBox = false;
+    update();
+  });
+  document.getElementById("sbList").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-sym]");
+    if (b) openDetail(b.dataset.sym, b.dataset.name);
+  });
+
+  update();
+  setInterval(update, 60000);
+})();
+</script>
+<script>
+/* Stock signal calendar. stock-box wale code ke NEECHE, </body> ke upar paste karein. */
+(function () {
+  var home = document.getElementById("tab-home");
+  if (!home) return;
+  var KEY = "bbk_sbcal", data = LS.get(KEY, {}), running = false;
+
+  home.insertAdjacentHTML("beforeend",
+    '<div class="card"><h2>Stock signal sahi ya galat (Nifty 50)</h2>' +
+    '<div class="stats"><div><b id="scOk" class="up">0</b><span>Sahi din</span></div><div><b id="scNo" class="dn">0</b><span>Galat din</span></div><div><b id="scPct">–</b><span>Sahi %</span></div></div>' +
+    '<div class="cal" id="scCal"></div><p class="note" id="scNext"></p>' +
+    '<p class="note">Din ke 6 mein se aadhe se zyada stock sahi nikle to SAHI, kam nikle to GALAT. Barabar din ginti mein nahi.</p></div>');
+
+  async function history(sym) {
+    var j = await getJSON("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?interval=1d&range=3mo");
+    var C = parseCandles(j);
+    if (!C) return null;
+    var now = istNow(), today = istDate(now), closed = now.getHours() * 60 + now.getMinutes() >= 935;
+    return C.t.map(function (t, i) { return { d: new Date(t * 1000 + 19800000).toISOString().slice(0, 10), c: C.c[i] }; })
+      .filter(function (x) { return x.d < today || (x.d === today && closed); });
+  }
+
+  /* Market band ho tab agle session ke liye 3 UP aur 3 DOWN lock karo */
+  async function lock(nifty) {
+    var now = istNow(), m = now.getHours() * 60 + now.getMinutes();
+    if (now.getDay() > 0 && now.getDay() < 6 && m >= 555 && m < 935) return;
+    var signal = nifty[nifty.length - 1].d;
+    if (data[signal]) return;
+    var syms = N50.map(function (x) { return x[1] + ".NS"; });
+    await refreshSyms(syms);
+    var all = syms.filter(function (s) { return store[s] && Date.now() - store[s].t < 300000; })
+      .sort(function (a, b) { return store[b].c - store[a].c; });
+    if (all.length < 40) return;
+    data[signal] = {
+      up: all.filter(function (s) { return store[s].c > 0; }).slice(0, 3),
+      dn: all.filter(function (s) { return store[s].c < 0; }).slice(-3)
+    };
+  }
+
+  /* Purane lock ko agle session ke closing price se milao */
+  async function check(nifty) {
+    for (var signal in data) {
+      var p = data[signal];
+      if (p.day) continue;
+      var next = nifty.find(function (x) { return x.d > signal; });
+      if (!next) continue;
+      var ok = 0, total = 0, failed = false;
+      var picks = p.up.map(function (s) { return [s, 1]; }).concat(p.dn.map(function (s) { return [s, -1]; }));
+      for (var k = 0; k < picks.length; k++) {
+        var h = await history(picks[k][0]);
+        if (!h) { failed = true; break; }
+        var i = h.findIndex(function (x) { return x.d === next.d; });
+        if (i < 1 || h[i - 1].d !== signal) continue;
+        total++;
+        if ((h[i].c - h[i - 1].c) * picks[k][1] > 0) ok++;
+      }
+      if (failed || !total) continue;
+      p.day = next.d; p.ok = ok; p.total = total;
+      p.res = ok * 2 > total ? "HIT" : ok * 2 < total ? "MISS" : "PEND";
+    }
+  }
+
+  /* Upar wale Nifty calendar ke atke hue din bhi bharo */
+  function fillNifty(nifty) {
+    Object.keys(preds).forEach(function (d) {
+      var p = preds[d], i = nifty.findIndex(function (x) { return x.d === d; });
+      if (p.res || i < 1) return;
+      var c = (nifty[i].c / nifty[i - 1].c - 1) * 100;
+      p.chg = +c.toFixed(2);
+      p.res = (c > 0.15 ? "UP" : c < -0.15 ? "DOWN" : "SIDE") === p.pred ? "HIT" : "MISS";
+    });
+    LS.set("bbk_preds", preds);
+    renderCal();
+  }
+
+  function draw() {
+    var list = Object.keys(data).sort().map(function (k) { return data[k]; });
+    var ok = list.filter(function (p) { return p.res === "HIT"; }).length;
+    var no = list.filter(function (p) { return p.res === "MISS"; }).length;
+    document.getElementById("scOk").textContent = ok;
+    document.getElementById("scNo").textContent = no;
+    document.getElementById("scPct").textContent = ok + no ? Math.round(ok / (ok + no) * 100) + "%" : "–";
+
+    var now = istNow(), y = now.getFullYear(), m = now.getMonth(), html = "";
+    ["Ravi", "Som", "Mangal", "Budh", "Guru", "Shukra", "Shani"].forEach(function (d) { html += '<div class="h">' + d + '</div>'; });
+    for (var i = 0; i < new Date(y, m, 1).getDay(); i++) html += "<div></div>";
+    for (var d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+      var key = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      var p = list.find(function (x) { return x.day === key; });
+      html += '<div class="d ' + (p ? p.res : "") + '">' + d + (p ? "<small>" + p.ok + "/" + p.total + "</small>" : "") + "</div>";
+    }
+    document.getElementById("scCal").innerHTML = html;
+
+    var wait = list.filter(function (p) { return !p.day; }).pop();
+    var names = function (a) { return a.map(function (s) { return s.replace(".NS", ""); }).join(", ") || "koi nahi"; };
+    document.getElementById("scNext").textContent = wait ? "Agle session ke liye lock. UP: " + names(wait.up) + ". DOWN: " + names(wait.dn) + "." : "";
+  }
+
+  async function run() {
+    if (running || document.hidden) return;
+    running = true;
+    try {
+      var nifty = await history("^NSEI");
+      if (nifty && nifty.length > 1) {
+        await check(nifty);
+        await lock(nifty);
+        fillNifty(nifty);
+        LS.set(KEY, data);
+      }
+    } finally { running = false; draw(); }
+  }
+
+  draw();
+  run();
+  setInterval(run, 300000);
+})();
+</script>
 </body>
 </html>
