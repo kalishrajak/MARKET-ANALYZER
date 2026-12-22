@@ -1482,5 +1482,187 @@ cycle(false).then(loop);
   setInterval(run, 300000);
 })();
 </script>
+  <script>
+/* 9:15 se pehle wali bhavishyavani. dono-code ke NEECHE, </body> ke upar paste karein. */
+(function () {
+  var home = document.getElementById("tab-home");
+  if (!home) return;
+  if (document.getElementById("poBody")) return;
+  var KEY = "bbk_pre", log = LS.get(KEY, {}), NAME = { UP: "UP", DOWN: "DOWN", SIDE: "SIDEWAYS" };
+
+  home.insertAdjacentHTML("afterbegin",
+    '<div class="card"><h2>9:15 se pehle ki bhavishyavani</h2><div id="poBody"></div>' +
+    '<p class="note">Ankit sir ki rai (video dekhkar, 9:15 se pehle chunein):</p>' +
+    '<div class="seg" id="poSeg"><button data-k="UP">UP</button><button data-k="DOWN">DOWN</button><button data-k="SIDE">SIDEWAYS</button></div>' +
+    '<p class="note" id="poScore"></p></div>');
+
+  function clock() {
+    var n = istNow();
+    return { today: istDate(n), m: n.getHours() * 60 + n.getMinutes(), week: n.getDay() > 0 && n.getDay() < 6 };
+  }
+  function kind(c) { return c > 0.15 ? "UP" : c < -0.15 ? "DOWN" : "SIDE"; }
+  function mark(ok) { return ok ? '<b class="up">✔</b>' : '<b class="dn">✘</b>'; }
+
+  function draw() {
+    var t = clock(), p = log[t.today], live = t.week && t.m >= 560, q = store["^NSEI"], h = "";
+    if (p && p.dash) {
+      h += "<p><b>Dashboard: Nifty " + NAME[p.dash] + "</b> <span class='note'>(lock " + p.time + ")</span></p>";
+      if (live && q) h += "<p>Nifty " + (q.c >= 0 ? "+" : "") + fmt(q.c) + "% " + mark(kind(q.c) === p.dash) + "</p>";
+    } else {
+      h += "<p class='note'>Aaj ki Nifty bhavishyavani lock nahi hui. Page 7:00 se 9:15 ke beech kholein.</p>";
+    }
+    var sb = LS.get("bbk_sbcal", {});
+    var k = Object.keys(sb).filter(function (d) { return d < t.today && (!sb[d].day || sb[d].day === t.today); }).sort().pop();
+    if (k) {
+      [["up", "UP bola", 1], ["dn", "DOWN bola", -1]].forEach(function (g) {
+        h += "<p class='note'>" + g[1] + "</p>";
+        sb[k][g[0]].forEach(function (s) {
+          var x = store[s];
+          h += "<div>" + s.replace(".NS", "") + (live && x ? " " + (x.c >= 0 ? "+" : "") + fmt(x.c) + "% " + mark(x.c * g[2] > 0) : "") + "</div>";
+        });
+      });
+    } else h += "<p class='note'>Stock list agli baar market band hone par lock hogi.</p>";
+    document.getElementById("poBody").innerHTML = h;
+
+    document.querySelectorAll("#poSeg button").forEach(function (b) {
+      b.classList.toggle("on", !!p && p.ankit === b.dataset.k);
+      b.disabled = !(t.week && t.m < 555);
+    });
+    var score = function (who) {
+      var all = Object.values(log).filter(function (x) { return x.act && x[who]; });
+      return all.filter(function (x) { return x[who] === x.act; }).length + "/" + all.length;
+    };
+    document.getElementById("poScore").textContent = "Sahi din — Dashboard: " + score("dash") + ", Ankit sir: " + score("ankit") + ". Live ✔/✘ 3:30 tak badal sakta hai.";
+  }
+
+  function lock() {
+    var t = clock(), g = store["^GSPC"];
+    if (!t.week || t.m < 420 || t.m >= 555 || current.n < 20 || !g || Date.now() - g.t > 600000) return;
+    var p = log[t.today] || (log[t.today] = {});
+    if (p.dash) return;
+    p.dash = current.key;
+    p.time = Math.floor(t.m / 60) + ":" + String(t.m % 60).padStart(2, "0");
+    LS.set(KEY, log);
+  }
+
+  async function settle() {
+    var t = clock();
+    var open = Object.keys(log).filter(function (d) { return !log[d].act && (d < t.today || t.m >= 935); });
+    if (!open.length) return;
+    var C = parseCandles(await getJSON("https://query1.finance.yahoo.com/v8/finance/chart/%5ENSEI?interval=1d&range=3mo"));
+    if (!C) return;
+    var days = C.t.map(function (x) { return new Date(x * 1000 + 19800000).toISOString().slice(0, 10); });
+    open.forEach(function (d) {
+      var i = days.indexOf(d);
+      if (i > 0) log[d].act = kind((C.c[i] / C.c[i - 1] - 1) * 100);
+    });
+    LS.set(KEY, log);
+  }
+
+  document.getElementById("poSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button"), t = clock();
+    if (!b || !t.week || t.m >= 555) return;
+    (log[t.today] || (log[t.today] = {})).ankit = b.dataset.k;
+    LS.set(KEY, log);
+    draw();
+  });
+
+  function tick() { lock(); draw(); }
+  tick();
+  settle().then(draw);
+  setInterval(tick, 20000);
+  setInterval(function () { settle().then(draw); }, 600000);
+})();
+</script>
+<script>
+/* FII/DII record aur stock ki jaanch */
+(function () {
+  var home = document.getElementById("tab-home");
+  if (!home) return;
+  if (document.getElementById("sjSel")) return;
+  var FII = { ICICIBANK: 50.4, SHRIRAMFIN: 55.7, HDFCBANK: 39.4, AXISBANK: 38.1, APOLLOHOSP: 43.2, BHARTIARTL: 25.4,
+              APLAPOLLO: 34.2, "360ONE": 56, URBANCO: 50.5, REDINGTON: 62, FIVESTAR: 43.5, APTUS: 30, GESHIP: 30 };
+  /* Market cap, Rs crore, lagbhag. Baaki stocks ka yahan khud jodein */
+  var MCAP = { BHARTIARTL: 1270000, AXISBANK: 390000, SHRIRAMFIN: 200000, APOLLOHOSP: 124000, APLAPOLLO: 61700,
+               "360ONE": 55000, URBANCO: 34700, REDINGTON: 25500, GESHIP: 22500, APTUS: 14000, FIVESTAR: 11600 };
+  var ALL = N50.concat([["APL Apollo Tubes", "APLAPOLLO"], ["360 One WAM", "360ONE"], ["Urban Company", "URBANCO"],
+    ["Redington", "REDINGTON"], ["Great Eastern Shipping", "GESHIP"], ["Aptus Value Housing", "APTUS"], ["Five-Star Business", "FIVESTAR"]]);
+  var flow = LS.get("bbk_fiidii", { "2026-12-21": { f: -9430, d: 7655 } }), cache = {};
+  var inp = 'style="flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px"';
+
+  home.insertAdjacentHTML("beforeend",
+    '<div class="card"><h2>FII / DII (cash, Rs crore)</h2><div id="fdList"></div>' +
+    '<div class="seg" style="margin-top:8px"><input id="fdD" type="date" ' + inp + '><input id="fdF" type="number" placeholder="FII (bikri -)" ' + inp + '>' +
+    '<input id="fdI" type="number" placeholder="DII" ' + inp + '><button id="fdS">Save</button></div>' +
+    '<p class="note">Roz shaam ko NSE ya kisi news site se dekhkar bharein.</p></div>' +
+    '<div class="card"><h2>Stock ki jaanch</h2><select id="sjSel" ' + inp + '></select><div id="sjOne"></div>' +
+    '<p class="note" style="margin-top:12px">Aaj ke 3 majboot aur 3 kamzor:</p><div id="sjTop"></div>' +
+    '<p class="note">Jhukav price aur volume ke niyam se hai, pakki bhavishyavani nahi. FII % aur market cap purane andaze hain.</p></div>');
+
+  function drawFlow() {
+    var h = Object.keys(flow).sort().reverse().slice(0, 5).map(function (d) {
+      var x = flow[d];
+      return "<div>" + d + " &nbsp; FII <b class='" + sgn(x.f) + "'>" + fmt(x.f, 0) + "</b> &nbsp; DII <b class='" + sgn(x.d) + "'>" + fmt(x.d, 0) + "</b></div>";
+    }).join("");
+    document.getElementById("fdList").innerHTML = h;
+  }
+  document.getElementById("fdS").addEventListener("click", function () {
+    var d = document.getElementById("fdD").value, f = document.getElementById("fdF").value, i = document.getElementById("fdI").value;
+    if (!d || f === "" || i === "") { toast("Date, FII aur DII teeno bharein"); return; }
+    flow[d] = { f: +f, d: +i };
+    LS.set("bbk_fiidii", flow);
+    drawFlow();
+  });
+
+  async function candles(sym) {
+    var c = cache[sym];
+    if (c && Date.now() - c.at < 300000) return c.C;
+    var C = parseCandles(await getJSON("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?interval=1d&range=3mo"));
+    if (C) cache[sym] = { C: C, at: Date.now() };
+    return C;
+  }
+
+  async function check(name, s) {
+    var C = await candles(s + ".NS"), N = await candles("^NSEI");
+    if (!C || !N || C.c.length < 22 || N.c.length < 6) return "<div>" + name + ": data nahi mila</div>";
+    var n = C.c.length - 1, m = N.c.length - 1;
+    var day = (C.c[n] / C.c[n - 1] - 1) * 100, five = (C.c[n] / C.c[n - 5] - 1) * 100, nf = (N.c[m] / N.c[m - 5] - 1) * 100;
+    var mean = function (a) { return a.slice(n - 20, n).reduce(function (x, y) { return x + y; }, 0) / 20; };
+    var avg = mean(C.c), av = mean(C.v), vol = av ? C.v[n] / av : 0;
+    var now = istNow(), t = now.getHours() * 60 + now.getMinutes();
+    var open = now.getDay() > 0 && now.getDay() < 6 && t >= 555 && t <= 930;
+    var score = Math.sign(day) + Math.sign(five) + Math.sign(C.c[n] - avg) + Math.sign(five - nf) + (!open && vol > 1.2 ? Math.sign(day) : 0);
+    var view = score >= 3 ? ["UP jhukav", "up"] : score <= -3 ? ["DOWN jhukav", "dn"] : ["SIDEWAYS", "fl"];
+    var cap = MCAP[s] ? "Rs " + MCAP[s].toLocaleString("en-IN") + " cr" : "–";
+    var pc = function (v) { return (v >= 0 ? "+" : "") + v.toFixed(2) + "%"; };
+    return '<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>' + name + '</b> &nbsp;<b class="' + view[1] + '">' + view[0] + '</b>' +
+      '<div class="note">Bhav ' + fmt(C.c[n]) + " • Aaj " + pc(day) + " • 5 din " + pc(five) + " (Nifty " + pc(nf) + ")<br>20 din ke average se " +
+      (C.c[n] > avg ? "upar" : "neeche") + " • Volume " + (open ? "market band hone par" : vol.toFixed(1) + " guna") +
+      "<br>FII " + (FII[s] ? FII[s] + "%" : "–") + " • Market cap " + cap + "</div></div>";
+  }
+
+  var sel = document.getElementById("sjSel");
+  sel.innerHTML = '<option value="">Koi stock chunein</option>' + ALL.map(function (x) { return '<option value="' + x[1] + '">' + x[0] + "</option>"; }).join("");
+  async function one() {
+    var x = ALL.find(function (a) { return a[1] === sel.value; });
+    document.getElementById("sjOne").innerHTML = x ? await check(x[0], x[1]) : "";
+  }
+  sel.addEventListener("change", one);
+
+  async function top() {
+    if (document.hidden) return;
+    await refreshSyms(N50.map(function (x) { return x[1] + ".NS"; }));
+    var a = N50.filter(function (x) { return store[x[1] + ".NS"]; })
+      .sort(function (p, q) { return store[q[1] + ".NS"].c - store[p[1] + ".NS"].c; });
+    var pick = a.slice(0, 3).concat(a.slice(-3)), h = "";
+    for (var i = 0; i < pick.length; i++) h += await check(pick[i][0], pick[i][1]);
+    document.getElementById("sjTop").innerHTML = h;
+    one();
+  }
+  drawFlow();
+  top();
+  setInterval(top, 300000);
+})();
+</script>
 </body>
 </html>
