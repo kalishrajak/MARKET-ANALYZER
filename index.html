@@ -1207,5 +1207,87 @@ paintGamini();paintStocks();computeSentiment();   // cache से तुरं�
 if(Object.keys(store).length)setStatus("warn","कैश्ड डेटा • अपडेट हो रहा है…");
 cycle(false).then(loop);
 </script>
+  <script>
+(function () {
+  /* 1) Khojna (search) box hatao. Hide kiya hai, delete nahi, taaki category filter na toote */
+  var sb = document.getElementById("q");
+  if (sb) sb.style.display = "none";
+
+  /* 2) Claude se poochho */
+  var PROMPT =
+    "Yeh meri live Indian market report hai. Isko dekh kar bata:\n" +
+    "1. Nifty agle session mein UP, DOWN ya SIDEWAYS? Teeno ke % chance do (total 100).\n" +
+    "2. Confidence: Low / Medium / High.\n" +
+    "3. 3 simple kaaran, support/resistance, aur kab meri rai galat ho sakti hai.\n" +
+    "4. 3 stocks jo UP ja sakte hain aur 3 jo DOWN, ek line ke kaaran ke saath.\n" +
+    "Agar signals mixed hon toh SIDEWAYS bolo. Pakka bhavishyavani mat karo. Simple Hindi mein jawab do.\n" +
+    "Note: jahan '(ulta)' likha hai wahan badhna bearish hota hai (jaise VIX, yields, crude, dollar).\n\n" +
+    "--- REPORT ---\n";
+
+  function buildReport() {
+    var L = [];
+    L.push("BBK TERMINAL PRO - LIVE MARKET REPORT");
+    L.push("Time (IST): " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }));
+    L.push("Dashboard sentiment: " + (current.label || "-") + " | Bullish " + (current.bull != null ? current.bull : "-") +
+      "% | score " + (current.n ? current.score.toFixed(2) : "-") + " | indicators " + (current.n || 0) + "/32");
+    L.push("", "== 32 INDICATORS (name | weight | price | change%) ==");
+    IND.forEach(function (r) {
+      var q = store[r[3]];
+      L.push(r[0] + (r[4] ? " (ulta)" : "") + " | " + r[2] + "x | " +
+        (q ? fmt(q.p) : "-") + " | " + (q ? (q.c >= 0 ? "+" : "") + fmt(q.c) + "%" : "-"));
+    });
+    function stockRows(list) {
+      return list.map(function (x) { return { n: x[0], q: store[x[1] + ".NS"] }; })
+        .filter(function (x) { return x.q; })
+        .sort(function (a, b) { return b.q.c - a.q.c; });
+    }
+    var n50 = stockRows(N50), bn = stockRows(BN);
+    if (n50.length) {
+      L.push("", "== NIFTY 50 STOCKS (best to worst) ==");
+      n50.forEach(function (x) { L.push(x.n + " | " + fmt(x.q.p) + " | " + (x.q.c >= 0 ? "+" : "") + fmt(x.q.c) + "%"); });
+    }
+    if (bn.length) {
+      L.push("", "== BANK NIFTY STOCKS ==");
+      bn.forEach(function (x) { L.push(x.n + " | " + fmt(x.q.p) + " | " + (x.q.c >= 0 ? "+" : "") + fmt(x.q.c) + "%"); });
+    }
+    return L.join("\n");
+  }
+
+  async function askClaude() {
+    if (!Object.keys(store).length) { toast("Pehle live data aane do"); return; }
+    var txt = PROMPT + buildReport(), ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; }
+    catch (e) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = txt; ta.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand("copy"); ta.remove();
+      } catch (e2) {}
+    }
+    if (!ok) { toast("Copy nahi hua, ek baar phir dabao"); return; }
+    toast("Report copy ho gayi. Claude mein paste karke Enter dabao");
+    var w = window.open("https://claude.ai/new", "_blank");
+    if (!w) toast("Popup block hai. claude.ai khud kholo aur paste karo");
+  }
+
+  /* Home par bada button */
+  var bar = document.querySelector("#tab-home .barlab");
+  if (bar) {
+    bar.insertAdjacentHTML("afterend",
+      '<button id="askClaude" style="width:100%;margin-top:12px;background:var(--amb);color:#111;border:0;border-radius:10px;padding:12px;font-weight:700;font-size:14px;cursor:pointer">🤖 Claude se poochho: UP / DOWN / SIDEWAYS?</button>');
+    document.getElementById("askClaude").addEventListener("click", askClaude);
+  }
+
+  /* Menu mein button */
+  var mc = document.getElementById("mCopy");
+  if (mc) {
+    var b = document.createElement("button");
+    b.id = "mAsk"; b.textContent = "🤖 Claude se poochho";
+    mc.insertAdjacentElement("afterend", b);
+    b.addEventListener("click", askClaude);
+  }
+})();
+                                </script>
 </body>
 </html>
