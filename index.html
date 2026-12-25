@@ -1860,6 +1860,38 @@ cycle(false).then(loop);
   });
   draw(); settle();
 })();
+</script><script>
+(function () {
+  var header = document.querySelector("header");
+  if (!header || document.getElementById("alBar")) return;
+  document.head.insertAdjacentHTML("beforeend", "<style>#alBar{display:none;flex-basis:100%;border-radius:8px;padding:9px;font-weight:700;color:#111;animation:alb 1s steps(2,start) infinite}@keyframes alb{to{opacity:.35}}</style>");
+  header.style.flexWrap = "wrap";
+  header.insertAdjacentHTML("beforeend", '<div id="alBar" role="alert"></div>');
+  var bar = document.getElementById("alBar");
+
+  function check() {
+    bar.style.display = "none";
+    var n = istNow(), m = n.getHours() * 60 + n.getMinutes();
+    var a = store["^NSEI"], b = store["^NSEBANK"], v = store["^INDIAVIX"];
+    var fresh = [a, b, v].every(function (q) { return q && Date.now() - q.t < 120000; });
+    if (!fresh || n.getDay() === 0 || n.getDay() === 6 || m < 570 || m > 930) return;
+
+    var down = a.c <= -1.5 && b.c <= -1.5 && v.c >= 10;
+    var up = a.c >= 1.5 && b.c >= 1.5 && v.c <= 0;
+    if (!down && !up) return;
+
+    var words = down ? /war\b|attack|missile|crash|emergency|tariff|rate hike/i : /ceasefire|peace deal|trade deal|rate cut/i;
+    var news = LS.get("bbk_news", []).find(function (x) {
+      return Date.now() - new Date(x.time) < 10800000 && words.test(x.title);
+    });
+    if (!news) return;
+    bar.style.display = "block";
+    bar.style.background = down ? "#ff5c6c" : "#36d399";
+    bar.textContent = (down ? "🔴 Badi girawat: " : "🟢 Badi tezi: ") + "Nifty " + a.c.toFixed(2) + "% • " + news.title;
+  }
+  check();
+  setInterval(check, 15000);
+})();
 </script>
 </body>
 </html>
