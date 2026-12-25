@@ -1782,6 +1782,84 @@ cycle(false).then(loop);
   setInterval(function () { if (!document.hidden) loadNews(); }, 300000);
   setInterval(easy, 15000);
 })();
+</script><script>
+/* Kaun sa channel kitna sahi. </body> ke theek upar paste karein. */
+(function () {
+  var home = document.getElementById("tab-home");
+  if (!home || document.getElementById("chBox")) return;
+  var list = LS.get("bbk_chlist", ["@cnbcawaaz", "@ZeeBusiness", "@etnowswadesh", "@BaatenBazarKi"]);
+  var log = LS.get("bbk_chlog", {}); /* channel -> date -> {v, act} */
+  home.insertAdjacentHTML("beforeend",
+    '<div class="card" id="chBox"><h2>Kaun sa channel kitna sahi</h2><p class="note">9:15 se pehle video dekhkar Nifty ki rai chunein.</p>' +
+    '<div id="chList"></div><div class="seg" style="margin-top:10px"><button id="chAdd">+ Channel jodein</button></div></div>');
+
+  function add(parent, tag, text, cls) {
+    var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; parent.appendChild(e); return e;
+  }
+  function canVote() { var n = istNow(); return n.getDay() > 0 && n.getDay() < 6 && n.getHours() * 60 + n.getMinutes() < 555; }
+  function score(c) {
+    var all = Object.values(log[c] || {}).filter(function (x) { return x.act; });
+    var ok = all.filter(function (x) { return x.v === x.act; }).length;
+    return "Sahi " + ok + ", galat " + (all.length - ok) + (all.length < 30 ? " (abhi bharosa karne ke liye kam)" : "");
+  }
+
+  async function videos(c, part) {
+    try {
+      var r = await fetch(WORKER.replace(/\/+$/, "") + "/yt?q=" + encodeURIComponent(c));
+      if (!r.ok) throw new Error();
+      var doc = new DOMParser().parseFromString(await r.text(), "application/xml");
+      Array.from(doc.querySelectorAll("entry")).slice(0, 2).forEach(function (v) {
+        var a = add(part, "a", v.querySelector("title").textContent);
+        var url = v.querySelector("link").getAttribute("href");
+        if (/^https:/.test(url)) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+      });
+    } catch (e) { add(part, "p", "Video nahi mile", "note"); }
+  }
+
+  function draw() {
+    var box = document.getElementById("chList");
+    box.textContent = "";
+    list.forEach(function (c) {
+      var wrap = add(box, "div", "", "news");
+      add(wrap, "div", c, "sh2");
+      videos(c, add(wrap, "div", ""));
+      var seg = add(wrap, "div", "", "seg"), today = (log[c] || {})[istDate()];
+      [["UP", "UP"], ["DOWN", "DOWN"], ["SIDE", "SIDEWAYS"]].forEach(function (k) {
+        var b = add(seg, "button", k[1], today && today.v === k[0] ? "on" : "");
+        b.style.marginTop = "8px";
+        b.addEventListener("click", function () {
+          if (!canVote()) { toast("Rai sirf trading din mein 9:15 se pehle"); return; }
+          (log[c] || (log[c] = {}))[istDate()] = { v: k[0] };
+          LS.set("bbk_chlog", log); draw();
+        });
+      });
+      add(wrap, "div", score(c), "note");
+    });
+  }
+
+  async function settle() {
+    var C = parseCandles(await getJSON("https://query1.finance.yahoo.com/v8/finance/chart/%5ENSEI?interval=1d&range=3mo"));
+    if (!C) return;
+    var days = C.t.map(function (x) { return new Date(x * 1000 + 19800000).toISOString().slice(0, 10); });
+    var n = istNow(), closed = n.getHours() * 60 + n.getMinutes() >= 935;
+    Object.keys(log).forEach(function (c) {
+      Object.keys(log[c]).forEach(function (d) {
+        var i = days.indexOf(d), x = log[c][d];
+        if (x.act || i < 1 || (d === istDate() && !closed)) return;
+        var ch = (C.c[i] / C.c[i - 1] - 1) * 100;
+        x.act = ch > 0.15 ? "UP" : ch < -0.15 ? "DOWN" : "SIDE";
+      });
+    });
+    LS.set("bbk_chlog", log); draw();
+  }
+
+  document.getElementById("chAdd").addEventListener("click", function () {
+    var v = (prompt("Channel ka @naam ya link:") || "").trim();
+    if (!v || list.indexOf(v) >= 0) return;
+    list.push(v); LS.set("bbk_chlist", list); draw();
+  });
+  draw(); settle();
+})();
 </script>
 </body>
 </html>
