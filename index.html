@@ -1663,6 +1663,125 @@ cycle(false).then(loop);
   top();
   setInterval(top, 300000);
 })();
+</script><script>
+/* BBK add-on: news ticker, News tab, aasan saar */
+(function () {
+  var header = document.querySelector("header"), home = document.getElementById("tab-home");
+  if (!header || !home || document.getElementById("tab-news")) return;
+
+  document.head.insertAdjacentHTML("beforeend", "<style>" +
+    "header{flex-wrap:wrap}#tk{flex-basis:100%;overflow:hidden;white-space:nowrap}" +
+    "#tkRun{display:inline-block;padding-left:100%;animation:tkm 90s linear infinite;will-change:transform}" +
+    "#tk:active #tkRun{animation-play-state:paused}@keyframes tkm{to{transform:translateX(-100%)}}" +
+    "#tkRun span{margin-right:36px;color:var(--amb);cursor:pointer;font-size:13px}" +
+    ".nw{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--tx);padding:10px 0;font-size:14px;line-height:1.4;cursor:pointer}" +
+    ".nw small{display:block;color:var(--mut)}.nw.imp{border-left:3px solid var(--amb);padding-left:8px}" +
+    "#tab-home .card{content-visibility:auto;contain-intrinsic-size:auto 300px}</style>");
+
+  header.insertAdjacentHTML("beforeend", '<div id="tk"><div id="tkRun"></div></div>');
+  document.querySelector("main").insertAdjacentHTML("beforeend",
+    '<section class="tab" id="tab-news"><div class="card"><h2>Market news</h2>' +
+    '<div class="seg"><button id="nwSet">News link daalein</button><button id="nwGo">Refresh</button></div>' +
+    '<div class="note" id="nwStat"></div><div id="nwList"></div></div></section>');
+  document.querySelector("nav.tabs").insertAdjacentHTML("beforeend", '<button data-tab="news">📰 News</button>');
+  home.insertAdjacentHTML("afterbegin", '<div class="card"><h2>Aasan saar</h2><div id="easy">Data aa raha hai…</div></div>');
+
+  var list = LS.get("bbk_news", []);
+  var IMP = /crude|oil|rbi|fed\b|war|rate|inflation|budget|election|tariff|fii|sebi|rupee|nifty|sensex|result/i;
+  var when = function (t) { var d = new Date(t); return isNaN(d) ? "" : d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+  var el = function (tag, text, cls) { var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+
+  function open(n) {
+    closeSheet();
+    document.getElementById("shTitle").textContent = n.title;
+    document.getElementById("shSym").textContent = when(n.time);
+    document.getElementById("shHead").innerHTML = "";
+    var body = document.getElementById("shBody");
+    body.innerHTML = "";
+    if (/^https?:/.test(n.link)) {
+      var a = el("a", "Poori khabar padhein");
+      a.href = n.link; a.target = "_blank"; a.rel = "noopener";
+      a.style.cssText = "display:block;color:var(--amb);padding:14px 0";
+      body.appendChild(a);
+    }
+    document.getElementById("sheetbg").classList.add("open");
+    document.getElementById("sheet").classList.add("open");
+  }
+
+  function drawNews() {
+    var box = document.getElementById("nwList"), run = document.getElementById("tkRun");
+    box.innerHTML = ""; run.innerHTML = "";
+    list.forEach(function (n) {
+      var b = el("button", n.title, "nw" + (IMP.test(n.title) ? " imp" : ""));
+      b.appendChild(el("small", when(n.time)));
+      b.onclick = function () { open(n); };
+      box.appendChild(b);
+    });
+    list.filter(function (n) { return IMP.test(n.title); }).slice(0, 10).forEach(function (n) {
+      var s = el("span", "● " + n.title);
+      s.onclick = function () { open(n); };
+      run.appendChild(s);
+    });
+    var today = list.filter(function (n) { return !isNaN(new Date(n.time)) && istDate(new Date(new Date(n.time).getTime() + (330 + new Date().getTimezoneOffset()) * 60000)) === istDate(); }).length;
+    document.getElementById("nwStat").textContent = today ? "Aaj ki " + today + " khabrein" : "Aaj ki khabar abhi nahi aayi";
+  }
+
+  async function loadNews() {
+    var url = LS.get("bbk_news_url", "");
+    if (!url) { document.getElementById("nwStat").textContent = "Pehle 'News link daalein' dabayein"; return; }
+    try {
+      var j = await timedFetch(url, 15000);
+      if (!Array.isArray(j) || !j.length) throw new Error("khali");
+      list = j; LS.set("bbk_news", list); drawNews();
+    } catch (e) {
+      document.getElementById("nwStat").textContent = "⚠ News update nahi hui, purani dikh rahi hai";
+    }
+  }
+
+  function easy() {
+    var a = [], old = 0;
+    IND.forEach(function (r) {
+      var q = store[r[3]]; if (!q) return;
+      var s = clamp(q.c / r[5], -1, 1) * (r[4] ? -1 : 1);
+      if (Date.now() - q.t > 600000) old++;
+      a.push({ n: r[0], c: q.c, s: s, w: s * r[2] });
+    });
+    if (!a.length) return;
+    var up = a.filter(function (x) { return x.s > 0.08; }).length;
+    var dn = a.filter(function (x) { return x.s < -0.08; }).length;
+    var view = current.key === "UP" && up > dn + 4 ? ["Jhukav UP", "up"] :
+      current.key === "DOWN" && dn > up + 4 ? ["Jhukav DOWN", "dn"] : ["Mixed: SIDEWAYS", "fl"];
+    a.sort(function (x, y) { return x.w - y.w; });
+    var line = function (x) { return "<div>" + x.n + " (" + (x.c >= 0 ? "+" : "") + fmt(x.c) + "%)</div>"; };
+    document.getElementById("easy").innerHTML =
+      '<div class="verdict ' + view[1] + '">' + view[0] + "</div>" +
+      "<p>" + up + " achhe, " + dn + " kharab, " + (a.length - up - dn) + " flat (" + a.length + "/32)</p>" +
+      '<p class="dn"><b>Sabse bada dabav</b></p>' + a.filter(function (x) { return x.s < -0.08; }).slice(0, 3).map(line).join("") +
+      '<p class="up"><b>Sabse bada sahara</b></p>' + a.filter(function (x) { return x.s > 0.08; }).slice(-3).reverse().map(line).join("") +
+      (old ? '<p class="note">⚠ ' + old + " indicator ka data 10 minute se purana hai</p>" : "");
+  }
+
+  document.querySelector('nav.tabs button[data-tab="news"]').addEventListener("click", function () {
+    var me = this;
+    document.querySelectorAll("nav.tabs button").forEach(function (x) { x.classList.toggle("active", x === me); });
+    document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t.id === "tab-news"); });
+    window.scrollTo(0, 0); voiceTabChanged(); loadNews();
+  });
+  var oldLines = buildLines;
+  buildLines = function () {
+    if (!sheetOpen() && curTab() === "news") return ["News tab।"].concat(list.slice(0, 10).map(function (n) { return n.title; })).map(speakify);
+    return oldLines();
+  };
+  document.getElementById("nwSet").onclick = function () {
+    var v = prompt("News worker ka link:", LS.get("bbk_news_url", "") || "https://");
+    if (v !== null) { LS.set("bbk_news_url", v.trim()); loadNews(); }
+  };
+  document.getElementById("nwGo").onclick = loadNews;
+
+  drawNews(); loadNews(); easy();
+  setInterval(function () { if (!document.hidden) loadNews(); }, 300000);
+  setInterval(easy, 15000);
+})();
 </script>
 </body>
 </html>
