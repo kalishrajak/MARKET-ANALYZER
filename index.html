@@ -1892,6 +1892,48 @@ cycle(false).then(loop);
   check();
   setInterval(check, 15000);
 })();
+</script><script>
+(function () {
+  var panel = document.getElementById("vPanel");
+  if (!panel || !HAS_TTS || document.getElementById("vPick")) return;
+
+  // Tab badalne par audio band nahi hoga
+  voiceTabChanged = function () {};
+  var oldPause = pause;
+  pause = function () { if (!document.hidden) oldPause(); };
+
+  panel.insertAdjacentHTML("beforeend", '<select id="vPick" aria-label="Awaaz chunein" style="width:100%;margin-top:8px;padding:9px;border-radius:8px;background:var(--panel);color:var(--tx);border:1px solid var(--line)"></select>');
+  var pick = document.getElementById("vPick");
+  function voices() { return speechSynthesis.getVoices().filter(function (v) { return /^(hi|en)[-_]IN/i.test(v.lang); }); }
+  function fill() {
+    var saved = LS.get("bbk_voice", "");
+    pick.innerHTML = '<option value="">Awaaz: apne aap</option>';
+    voices().forEach(function (v) {
+      var o = new Option(v.name + " (" + v.lang + ")", v.name);
+      o.selected = v.name === saved;
+      pick.add(o);
+    });
+  }
+  fill();
+  speechSynthesis.addEventListener("voiceschanged", fill);
+  pick.onchange = function () { LS.set("bbk_voice", pick.value); if (VS.mode === "reading") speakCur(); };
+
+  var oldSpeak = speakCur;
+  speakCur = function () {
+    var v = voices().find(function (x) { return x.name === LS.get("bbk_voice", ""); });
+    if (v) VS.voice = v; else pickVoice();
+    oldSpeak();
+  };
+
+  // Padhte samay screen band na ho
+  var lock = null;
+  setInterval(async function () {
+    try {
+      if (VS.mode === "reading" && (!lock || lock.released) && !document.hidden) lock = await navigator.wakeLock.request("screen");
+      else if (VS.mode !== "reading" && lock) { await lock.release(); lock = null; }
+    } catch (e) {}
+  }, 2000);
+})();
 </script>
 </body>
 </html>
